@@ -1,26 +1,41 @@
 {
   "record_type": "manual_research_decision",
   "record_id": "2026-11-12-megacap-research",
+  "revision": 2,
+  "revision_time_utc": "2026-11-12T22:51:03Z",
+  "supersedes": {
+    "revision": 1,
+    "written_utc": "2026-11-12T18:18:26Z",
+    "commits": [
+      "31cf3e5 (RESEARCH.md)",
+      "f4234b1 (DECISION.json)"
+    ],
+    "kept_in": "history[0] (verbatim) and git"
+  },
   "question": "Among META, GOOGL and AMZN, does any stock offer enough prospective return at a verified price to justify an additional position alongside VOO, after capital spending, financing, dilution and costs?",
   "scope": {
     "exploratory_only": true,
     "part_of_invest_pilot_1": false,
     "replaces_or_certifies_registered_universe": false,
     "real_money_or_software_authorization": false,
-    "edge_established": false
+    "edge_established": false,
+    "comparison_complete_for_decision": true,
+    "completeness_note": "all three companies valued with one method; unresolved inputs are listed per company with bounds, and none changes a decision"
   },
   "repo": {
     "name": "poireprojects/testing-out",
     "branch": "claude/ai-day-trading-app-i8p65e",
-    "head_sha": "415d1296e23757a8b9f024c4e4b113f02fa2f8fe",
-    "worktree_clean_at_start": true,
-    "files_added_by_this_record": [
+    "head_sha_when_revision_2_written": "f4234b113693ce20f1a1b5078426abb96f18fab8",
+    "research_head_sha_revision_1": "415d1296e23757a8b9f024c4e4b113f02fa2f8fe",
+    "revision_1_files_committed_and_pushed": [
+      "31cf3e5",
+      "f4234b1"
+    ],
+    "revision_2_status": "uncommitted working-tree changes to these two files only; not committed or pushed",
+    "files": [
       "research/runs/2026-11-12-megacap-research/RESEARCH.md",
       "research/runs/2026-11-12-megacap-research/DECISION.json"
-    ],
-    "head_sha_meaning": "HEAD when the research was done; the files were then committed one per commit on top of it",
-    "committed": "after review, on the session owner's explicit instruction (not automatically)",
-    "pushed": "after review, on the session owner's explicit instruction (not automatically)"
+    ]
   },
   "gates_preserved": {
     "launch": "NOT APPROVED",
@@ -28,23 +43,19 @@
     "forward_engine_started": false,
     "experiment_ledger_written": false,
     "registration_or_amendment_changed": false,
-    "software_tests_rerun": false
+    "software_tests_rerun": false,
+    "network_policy_changed_in_revision_2": false
   },
   "provenance": {
     "producer": "Claude Code cloud session",
     "session_id": "session_01VGaqa4tYLPVV7nasybjDrB",
-    "model_metadata": {
-      "model_identifier_recorded_in_repository": false,
-      "model_identifier_note": "session policy keeps model identifiers out of pushed files; the harness-reported configured and last-served model was stated in the session chat",
-      "effort_level": "max",
-      "read_via": "get_session harness metadata at about 2026-11-12T18:00Z",
-      "verification": "harness-reported; not independently verified"
-    },
-    "relation_to_registered_opus_api_experiment": "none; no API request to the registered model endpoint was made",
-    "record_written_utc": "2026-11-12T18:18:26Z"
+    "model_identifier_recorded_in_repository": false,
+    "model_identifier_note": "session policy keeps model identifiers out of repository files; the harness-reported model is stated in the session chat; unverified",
+    "relation_to_registered_opus_api_experiment": "none; no model or API dispatch was made"
   },
-  "evidence_cutoff_utc": "2026-11-12T17:58:29Z",
-  "sources": [
+  "evidence_cutoff_utc": "2026-11-12T22:37:05Z",
+  "evidence_cutoff_note": "last retrieval (VOO price file); director-supplied items received in the revision request on 2026-11-12",
+  "sources_retrieved_by_this_session": [
     {
       "id": "META-Q3-2026",
       "issuer": "Meta Platforms",
@@ -134,10 +145,65 @@
       "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
       "retrieved_utc": "2026-11-12T17:28:55Z",
       "sha256": "782e0953ac34dd4c9751bc061feae3b1a2e18f0be8c7c181a3d2a472d1bdcbe5",
-      "value_used": {"date": "2026-11-10", "ten_year_par_yield_pct": 4.98}
+      "value_used": {
+        "date": "2026-11-10",
+        "ten_year_par_yield_pct": 4.98
+      }
+    },
+    {
+      "id": "AMZN-Q3-2026",
+      "issuer": "Amazon.com",
+      "document": "Amazon.com Announces Third Quarter Results (PDF titled 'AMZN-2026.09.30-EX99.1', 14 pages, company file CDN)",
+      "period_ended": "2026-09-30",
+      "published": "2026-10-29",
+      "url": "https://s2.q4cdn.com/299287126/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf",
+      "retrieved_utc": "2026-11-12T22:26:43Z",
+      "sha256": "4a038b395f07bef27476acb27fdf0029ff8fcd1a42d5d021bb0e0a3e29f8cc06",
+      "located_by": "research director (opened 2026-11-12)",
+      "director_cited_figures_checked": {
+        "operating_income_q3": "28,076 (director: 28.1bn)",
+        "aws_growth": "39.3% headline (director: 39.3%)",
+        "ttm_operating_cash_flow": "168,300 (director: 168.3bn)",
+        "ttm_free_cash_flow": "-42,357 (director: -42.4bn)"
+      },
+      "official_alternate_not_opened": "https://ir.aboutamazon.com/files/doc_earnings/2026/q3/earnings-result/AMZN-Q3-2026-Earnings-Release.pdf (Cloudflare challenge on that host)"
     }
   ],
-  "blocked_or_missing_sources": [
+  "director_supplied_evidence_not_opened_by_this_session": [
+    {
+      "id": "GOOGL-Q3-2026-CALL",
+      "item": "full-year 2026 capital expenditure guidance 195-205bn; spending expected to increase significantly in 2027; supersedes the 175-185bn guidance",
+      "source": "https://abc.xyz/investor/events/event-details/2026/2026-Q3-Earnings-Call-2026-Ujou16CTw9/default.aspx",
+      "verified_by": "research director",
+      "verification_date": "not stated separately; supplied in the revision request received 2026-11-12",
+      "why_not_opened": "abc.xyz serves a Cloudflare challenge to this session"
+    },
+    {
+      "id": "META-8K-2026-11-05",
+      "item": "15bn of new notes; forward sale agreements covering 46 million Class A common shares, including the exercised 6-million-share option",
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450074/d166273d8k.htm",
+      "verified_by": "research director",
+      "verification_date": "not stated separately; supplied in the revision request received 2026-11-12",
+      "why_not_opened": "SEC 403 'Undeclared Automated Tool'; no contact may be declared"
+    },
+    {
+      "id": "META-424B5-PREFERRED",
+      "item": "exercise of the additional 37.5 million depositary shares, issued 2026-11-02, on the 6.50% Series A mandatory convertible preferred offering",
+      "source": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526446110/d44678d424b5.htm",
+      "verified_by": "research director",
+      "verification_date": "not stated separately; supplied in the revision request received 2026-11-12",
+      "why_not_opened": "SEC 403 'Undeclared Automated Tool'"
+    },
+    {
+      "id": "META-CLASS-C-PROGRAM",
+      "item": "intended share-sale program of about 60bn (described by the director as the planned Class C program)",
+      "source": "Meta offering press release (investor.atmeta.com) as reported by the director in the original assignment",
+      "verified_by": "research director (original assignment)",
+      "verification_date": "not stated",
+      "why_not_opened": "Cloudflare challenge; no company-CDN copy found"
+    }
+  ],
+  "blocked_sources": [
     {
       "what": "All SEC EDGAR documents named in the assignment (Meta 10-Q 0001628280-26-066773, 8-K 0001193125-26-450074, 424B5 0001193125-26-446110, information statement 0001628280-26-068935; Alphabet googexhibit991q32026.htm) and any later SEC filings",
       "result": "HTTP 403 'Your Request Originates from an Undeclared Automated Tool' at 2026-11-12T16:25:14Z",
@@ -158,162 +224,1366 @@
       "result": "HTTP 404"
     },
     {
-      "what": "Amazon Q3 2026 earnings release and 10-Q",
-      "result": "company CDN s2.q4cdn.com/299287126: Q3 2025 file exists (HTTP 200) but the same naming returns 404 for Q4 2025 through Q3 2026; 2026 names not discoverable without the challenged IR page"
+      "what": "revision-1 entry: Amazon release not found on the company CDN",
+      "result": "superseded: the director located it under doc_earnings/2026/q3/earnings-result/; downloaded 2026-11-12T22:26:43Z"
+    },
+    {
+      "what": "abc.xyz Q3 2026 earnings-call page and ir.aboutamazon.com alternate PDF",
+      "result": "Cloudflare challenge",
+      "reason_not_resolved": "not bypassed; director-supplied (Alphabet) or company-CDN copy (Amazon) used"
     }
   ],
   "market_data": {
-    "source": "Yahoo Finance chart API v8 (https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1mo&interval=1d&events=div%7Csplit&includePrePost=false)",
-    "valuation_price_basis": "2026-11-11 regular-session close",
+    "source": "Yahoo Finance chart API v8 (https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=5d&interval=1d&events=div%7Csplit&includePrePost=false)",
+    "valuation_price_basis": "2026-11-12 regular-session close (regularMarketTime 2026-11-12T21:00:01Z; VOO 21:00:00Z)",
     "observations": [
-      {"symbol": "META", "close_2026_11_11": 628.77, "retrieved_utc": "2026-11-12T17:29:25Z", "sha256": "c7647e1fd13ea79118d66d12dbc345c88a52e1bb6014fe3fb2a4c158852b538a", "intraday_snapshot": {"price": 624.425, "regular_market_time_utc": "2026-11-12T17:29:23Z"}, "check": "matches the director's stated 2026-11-11 close"},
-      {"symbol": "GOOGL", "close_2026_11_11": 293.45, "retrieved_utc": "2026-11-12T17:21:47Z", "sha256": "6f7481cd970ba079b3af5c60db429aab268b36a424fc93caf10c5e151f348fae", "intraday_snapshot": {"price": 300.69, "regular_market_time_utc": "2026-11-12T17:21:44Z"}},
-      {"symbol": "AMZN", "close_2026_11_11": 266.17, "retrieved_utc": "2026-11-12T17:20:56Z", "sha256": "fb8f712cde5e4d3d648a1b71c11ea5bcd58858d83baab6e5b118aee81359cd87", "intraday_snapshot": {"price": 269.33, "regular_market_time_utc": "2026-11-12T17:20:52Z"}},
-      {"symbol": "VOO", "close_2026_11_11": 698.35, "retrieved_utc": "2026-11-12T17:29:56Z", "sha256": "48ad43b432eb6a70bceb0519b712d3c92cb733bd6bdd34bf55dabc97c9656a14", "intraday_snapshot": {"price": 699.5, "regular_market_time_utc": "2026-11-12T17:29:51Z"}}
+      {
+        "symbol": "META",
+        "close_2026_11_12": 623.61,
+        "close_2026_11_11": 628.77,
+        "retrieved_utc": "2026-11-12T22:34:17Z",
+        "sha256": "3a9b6d0549c9df917db9c28db5a5f8a44a12aa83623b21a5b2d7ecab874c5614"
+      },
+      {
+        "symbol": "GOOGL",
+        "close_2026_11_12": 298.7,
+        "close_2026_11_11": 293.45,
+        "retrieved_utc": "2026-11-12T22:35:13Z",
+        "sha256": "65f0d364fe5433f645076e564714fbd5e0a5d1e24759422ff50637a8da93a0de"
+      },
+      {
+        "symbol": "AMZN",
+        "close_2026_11_12": 267.44,
+        "close_2026_11_11": 266.17,
+        "retrieved_utc": "2026-11-12T22:36:09Z",
+        "sha256": "8f4068741ea3ded438b4b49b972d4b3fadfe024253b36aed98422b3ec5997caa"
+      },
+      {
+        "symbol": "VOO",
+        "close_2026_11_12": 696.0,
+        "close_2026_11_11": 698.35,
+        "retrieved_utc": "2026-11-12T22:37:05Z",
+        "sha256": "4d79f0df98c822b8860b7aabe3d40f422aef5a5dfb0e499e720a3bd52cf09d84"
+      }
     ],
-    "consensus_estimates": "none verified (no accessible dated source); price-implied expectations used instead"
+    "revision_1_basis": "2026-11-11 closes (kept in history)",
+    "consensus_estimates": "none verified; price-implied inputs reported instead"
   },
   "method": {
-    "fully_financed_economic_earnings_fy2027": "normalized operating income x (1 - tax) - fin_cost x max(funding_gap, 0)",
-    "funding_gap": "capex (Meta: including finance-lease principal) - (NOPAT + depreciation); depreciation is deducted in earnings once and capex enters only via the gap's carrying cost",
-    "stock_compensation": "GAAP expense kept; employee share issuance not added to units (avoids double counting)",
-    "fin_cost_after_tax": 0.045,
-    "fin_cost_rationale": "about the after-tax cost of new debt and close to the earnings yield of new stock at current prices (META 4.95%), so the unverified debt/equity/preferred mix moves EPS by under 0.5%",
-    "value_per_unit": "justified_pe x FFE_EPS + (net cash at 2026-12-31E + after-tax investment assets - other claims) / units",
-    "justified_pe": "terminal_pe x ((1+g)/(1+r))^5; terminal_pe = (1 - gT/ROE_T)/(r - gT)",
-    "parameters": {"r": 0.095, "r_range": [0.085, 0.105], "r_basis": "10-year Treasury 4.98% + assumed equity premium 4.5%, beta about 1", "gT": 0.04, "ROE_T": 0.25, "terminal_pe": 15.27, "base_g": 0.14, "justified_pe_base": 18.68},
-    "implied_growth": "g solving justified_pe(r, g) = (price - per-unit adjustments) / FFE_EPS",
-    "entry_ceiling": "base value / 1.10",
-    "twelve_month_expectation": "expected relative return = 0.25 x (base value / price - 1); P(outperform) = Phi(expected / 0.27)",
-    "normalization": {
-      "META": "exclude Q3 2026 attorneys-general charge 9.89bn (liability deducted from value), Q2 severance 1.18bn, Q1 tax benefit 8.03bn; keep Q2 legal 2.40bn as recurring-type cost",
-      "GOOGL": "exclude gains/losses on equity and debt securities and equity-method results (investments valued separately, after tax); exclude Q4 2025 Waymo compensation charge 2.1bn from trailing comparisons"
+    "valuation_date": "2026-11-12, after the regular-session close",
+    "opening_position": "2026-09-30 cash and marketable securities minus long-term debt, plus estimated Q4 2026 free cash flow to the firm from company guidance; treated as of the valuation date (Q4 timing approximation)",
+    "explicit_period": "FY2027-FY2036, cash flows at mid-year: t = (July 1 of the year - 2026-11-12)/365.25 (FY2027: 0.632)",
+    "fcff": "FCFF_t = NOPAT_t - net investment_t; NOPAT_t = revenue_t x operating margin_t x (1 - tax rate)",
+    "net_investment": "FY2027: capex - depreciation (explicit). FY2028-FY2036: (revenue_{t+1} - revenue_t) / sales-to-capital_t; sales-to-capital starts at the 2027-implied value and moves linearly to the long-run value by 2031",
+    "payout_consistency": "earnings are never assumed both distributed and reinvested: each year only NOPAT minus reinvestment is available; negative FCFF is financed, and financing at fair value is value-neutral for existing holders",
+    "revenue_path": "growth_2027 explicit; growth_2028 explicit, moving linearly to the terminal growth rate in 2036",
+    "margin_path": "margin_2027 explicit, moving linearly to the long-run margin in 2031, constant afterwards",
+    "terminal_value": "TV at 2036-12-31 = NOPAT_2037 x (1 - g_T/RONIC_T) / (WACC - g_T); terminal reinvestment rate g_T/RONIC_T = 20%; TV = 14.55 x NOPAT_2037",
+    "equity_value_per_unit": "(EV + opening net cash + after-tax investment assets - other claims) / units",
+    "units": "current-share equivalents; stock compensation stays an operating expense, so employee issuance is not added",
+    "derived_multiple": "derived P/E_2027 = fair value per unit / (NOPAT_2027 / units); an output of the DCF, not an input",
+    "parameters": {
+      "wacc": 0.095,
+      "wacc_range": [
+        0.085,
+        0.105
+      ],
+      "wacc_basis": "10-year Treasury par yield 4.98% (2026-11-10) + assumed equity premium 4.5%, beta ~1; leverage small, so WACC ~ cost of equity",
+      "terminal_growth": 0.04,
+      "terminal_growth_range": [
+        0.03,
+        0.05
+      ],
+      "terminal_ronic": 0.2,
+      "terminal_ronic_range": [
+        0.12,
+        0.3
+      ]
+    },
+    "twelve_month_separation": {
+      "present_fair_value": "V0 from the DCF at the valuation date",
+      "fair_value_in_12_months": "V1 = V0 x (1 + WACC) - D1 (dividends per unit over the year)",
+      "expected_price_in_12_months": "E[P1] = (1 + WACC) x (V0 + (1 - c) x (P0 - V0)) - D1, with c = 0.25 of the price-value gap closing in 12 months",
+      "expected_total_return": "(E[P1] + D1)/P0 - 1",
+      "expected_excess_vs_voo": "expected total return - 9.5% = c x (1 + WACC) x (V0/P0 - 1), in percentage points; VOO assumed fairly priced with expected total return equal to WACC",
+      "probability": "P(stock total return > VOO total return over the window) = Phi(expected excess / 27 pp tracking error); normal approximation; subjective and uncalibrated",
+      "entry_ceiling": "V0 / 1.10; at the ceiling the expected 12-month excess return is +2.74 pp"
     }
   },
   "companies": {
     "META": {
-      "units_current_share_equivalents_m": 2573,
-      "units_basis": "Q3 2026 diluted weighted average, Class A+B; after the announced Class C stock dividend one current share = one Class A + one Class C share, so per-unit values are unchanged and post-dividend per-share values are half",
-      "class_c": {"status": "board-approved one-time dividend of one Class C share per Class A and Class B share", "charter_effective_date": "2027-01-19", "record_and_payment_dates": "not yet set", "source": "META-Q3-2026"},
+      "units_m": 2573,
+      "units_basis": "Q3 2026 diluted weighted average, Class A+B; after the announced Class C stock dividend one current share = one Class A + one Class C share; per-unit values unchanged, post-dividend per-share values halve",
+      "class_c": {
+        "status": "board-approved one-time dividend of one Class C share per Class A and Class B share",
+        "charter_effective_date": "2027-01-19",
+        "record_and_payment_dates": "not set in the sources",
+        "source": "META-Q3-2026"
+      },
       "sourced_facts": {
-        "q3_2026": {"revenue": 64601, "revenue_growth": 0.26, "operating_income": 12988, "operating_income_ex_charge": 22880, "ag_settlement_charge": 9890, "ag_settlement_max_payments": 18590, "diluted_eps": 3.83, "capex_incl_finance_lease_principal": 34910, "operating_cash_flow": 32786, "free_cash_flow": -2120, "cash_and_marketable": 82449, "long_term_debt": 80922, "non_marketable_equity_investments": 32624, "ad_impressions_growth": 0.10, "price_per_ad_growth": 0.14, "headcount_change": -0.15},
-        "guidance": {"q4_2026_revenue": [73000, 76000], "fy2026_total_expenses": [175000, 179000], "fy2026_capex_incl_fl_principal": [135000, 145000], "q4_2026_tax_rate": [0.15, 0.17], "fy2027": "no revenue, expense or capex range; 'continue investing aggressively'; Reality Labs losses around 15bn"},
-        "earlier_items": {"q2_2026_legal_charges": 2400, "q2_2026_severance": 1180, "q2_2026_debt_issued_net": 24910, "q1_2026_tax_benefit": 8030, "buybacks_2026": 0},
-        "fy2025": {"revenue": 200966, "operating_income": 83276, "q4_2025_revenue": 59893}
+        "q3_2026": {
+          "revenue": 64601,
+          "revenue_growth": 0.26,
+          "operating_income": 12988,
+          "operating_income_ex_charge": 22880,
+          "ag_settlement_charge": 9890,
+          "ag_settlement_max_payments": 18590,
+          "diluted_eps": 3.83,
+          "capex_incl_finance_lease_principal": 34910,
+          "operating_cash_flow": 32786,
+          "free_cash_flow": -2120,
+          "cash_and_marketable": 82449,
+          "long_term_debt": 80922,
+          "non_marketable_equity_investments": 32624,
+          "ad_impressions_growth": 0.1,
+          "price_per_ad_growth": 0.14,
+          "headcount_change": -0.15
+        },
+        "guidance": {
+          "q4_2026_revenue": [
+            73000,
+            76000
+          ],
+          "fy2026_total_expenses": [
+            175000,
+            179000
+          ],
+          "fy2026_capex_incl_fl_principal": [
+            135000,
+            145000
+          ],
+          "q4_2026_tax_rate": [
+            0.15,
+            0.17
+          ],
+          "fy2027": "no revenue, expense or capex range; 'continue investing aggressively'; Reality Labs losses around 15bn"
+        },
+        "earlier_items": {
+          "q2_2026_legal_charges": 2400,
+          "q2_2026_severance": 1180,
+          "q2_2026_debt_issued_net": 24910,
+          "q1_2026_tax_benefit": 8030,
+          "buybacks_2026": 0
+        },
+        "fy2025": {
+          "revenue": 200966,
+          "operating_income": 83276,
+          "q4_2025_revenue": 59893
+        }
       },
-      "derived": {"revenue_2026E": 256212, "revenue_growth_2026E": 0.2749, "normalized_operating_margin_2026E": 0.3524, "implied_q4_2026_operating_margin": 0.3299, "ttm_gaap_eps": 29.32, "pe_ttm_gaap": 21.45, "depreciation_rate_of_avg_net_ppe": 0.1195, "q4_2026_funding_gap": 26892, "net_cash_2026_12_31E": -25365},
-      "financing": {
-        "verified": "24.91bn net debt issued in Q2 2026; long-term debt 80.92bn at 2026-09-30; no 2026 buybacks",
-        "reported_by_director_unverified": ["post-quarter debt and common-share financing (8-K)", "Series A mandatory convertible preferred offering and update (424B5)", "Class A common stock offered in connection with forward sale agreements", "intended 60bn share-sale program"],
-        "unverified_terms": ["sizes", "prices and discounts", "preferred dividend rate", "conversion rates and dates", "forward settlement dates"],
-        "bounds": {"funding_need_q4_2026_through_2027_base_bn": 80.4, "units_if_60bn_sold_at_628_77_m": 95.4, "dilution_if_60bn_sold": 0.0371, "base_eps_if_entire_2027_gap_funded_with_stock": 31.05, "cost_per_unit_of_3pct_discount_per_10bn": 0.12},
-        "decision_sensitive_to_unverified_terms": false
+      "margin_comparisons_pct": {
+        "basis": "operating income / revenue; 2026 Q2 excludes severance (legal charges kept); Q3 excludes the 9.89bn settlement charge",
+        "q1": {
+          "2025": 41.49,
+          "2026": 40.62,
+          "yoy_pp": -0.87
+        },
+        "q2": {
+          "2025": 43.02,
+          "2026": 32.82,
+          "yoy_pp": -10.2
+        },
+        "q3": {
+          "2025": 40.07,
+          "2026": 35.41,
+          "yoy_pp": -4.66
+        },
+        "q4": {
+          "2025": 41.32,
+          "2026E_guidance_implied": 32.99,
+          "yoy_pp": -8.33
+        }
       },
-      "gaap_vs_economic_eps": "FY2027 GAAP diluted EPS will use post-dividend weighted-average shares (about half the per-unit figures), exclude unsettled forward-sale shares and deduct preferred dividends; FFE charges the full funding need of the year per current-share equivalent",
-      "scenarios_fy2027": {
-        "bear": {"revenue_growth": 0.10, "operating_margin": 0.28, "tax": 0.18, "revenue": 281833, "operating_income": 78913, "nopat": 64709, "capex": 185000, "depreciation": 43000, "funding_gap": 77291, "financing_charge": 3478, "ffe": 61231, "ffe_eps": 23.80, "per_unit_adjustments": -8.21, "adjustment_basis": "net cash -25.4bn, investments x0.7, settlement 18.59bn", "g": 0.10, "value": 363.6},
-        "base": {"revenue_growth": 0.18, "operating_margin": 0.325, "tax": 0.16, "revenue": 302330, "operating_income": 98257, "nopat": 82536, "capex": 180000, "depreciation": 44000, "funding_gap": 53464, "financing_charge": 2406, "ffe": 80130, "ffe_eps": 31.14, "per_unit_adjustments": -1.02, "adjustment_basis": "net cash -25.4bn, investments 32.6bn, settlement 9.89bn", "g": 0.14, "value": 580.7},
-        "bull": {"revenue_growth": 0.24, "operating_margin": 0.36, "tax": 0.15, "revenue": 317703, "operating_income": 114373, "nopat": 97217, "capex": 190000, "depreciation": 45000, "funding_gap": 47783, "financing_charge": 2150, "ffe": 95067, "ffe_eps": 36.95, "per_unit_adjustments": -1.02, "g": 0.18, "value": 819.0}
+      "opening_position": {
+        "cash_and_marketable_2026_09_30": 82449,
+        "long_term_debt_2026_09_30": 80922,
+        "q4_2026_fcff_estimate": -25531.0,
+        "q4_2026_fcff_basis": "Q4 operating income 24,577 implied by guidance midpoints x (1 - 16%) + assumed D&A 8,000 - Q4 capex 54,176 (2026 guidance midpoint 140,000 minus 9M 85,824 incl. finance-lease principal)",
+        "net_cash_2026_12_31E": -24004.0,
+        "post_quarter_financing_in_opening_position": "notes add equal cash and debt; preferred adds cash and an equal claim; both net to zero at issue"
       },
-      "valuation": {"price": 628.77, "base_value": 580.7, "value_vs_price": -0.0764, "price_pe_on_base_ffe_ex_adjustments": 20.22, "implied_g": {"r_0.085": 0.1025, "r_0.095": 0.1582, "r_0.105": 0.2085}, "sensitivity_value": {"r_0.085": {"g_0.10": 621.6, "g_0.14": 743.4, "g_0.18": 883.5}, "r_0.095": {"g_0.10": 485.6, "g_0.14": 580.7, "g_0.18": 690.2}, "r_0.105": {"g_0.10": 392.4, "g_0.14": 469.3, "g_0.18": 557.9}}, "scenario_values_at_g_0.14": {"bear": 436.3, "base": 580.7, "bull": 689.2}},
-      "market_disagreement": "none robust: price implies 15.8% annual FFE growth against a 14% base",
-      "strongest_counterargument": "AI-driven ad pricing (+14%) with headcount down 15%: if 2027 expenses grow no faster than revenue, FFE EPS is about 37 and value 690-820; the 2027 expense path is assumed before Meta's own 2027 outlook"
+      "investment_assets": {
+        "non_marketable_equity_investments_carrying": 32624,
+        "base": 32624,
+        "bear": 22837.0,
+        "bull": 32624,
+        "tax": "carried mostly at cost; no deferred tax deducted"
+      },
+      "other_claims": {
+        "attorneys_general_settlement": {
+          "charge": 9890,
+          "max_payments": 18590,
+          "base": 9890,
+          "bear": 18590,
+          "bull": 9890,
+          "note": "charge excluded from normalized earnings; its cash liability deducted from value at nominal amount; payment schedule unresolved"
+        }
+      },
+      "financing_after_the_quarter": {
+        "issued": [
+          {
+            "instrument": "senior notes",
+            "amount": 15000,
+            "status": "issued (8-K dated 2026-11-05)",
+            "source": "META-8K-2026-11-05 (director-supplied)",
+            "unresolved": [
+              "coupons",
+              "maturities",
+              "settlement date"
+            ]
+          },
+          {
+            "instrument": "6.50% Series A mandatory convertible preferred (depositary shares)",
+            "status": "issued; additional 37.5 million depositary shares issued 2026-11-02 on option exercise",
+            "source": "META-424B5-PREFERRED (director-supplied)",
+            "unresolved": [
+              "base number of depositary shares",
+              "liquidation preference per depositary share",
+              "total proceeds",
+              "minimum and maximum conversion rates",
+              "mandatory conversion date",
+              "cash or stock dividend election"
+            ]
+          }
+        ],
+        "subsequently_settling": [
+          {
+            "instrument": "forward sale agreements on Class A common stock",
+            "shares_m": 46,
+            "includes": "exercised 6-million-share option",
+            "status": "agreed; shares issue and proceeds arrive at settlement",
+            "source": "META-8K-2026-11-05 (director-supplied)",
+            "unresolved": [
+              "forward price",
+              "settlement dates",
+              "adjustment for the Class C dividend (standard anti-dilution assumed)"
+            ]
+          }
+        ],
+        "proposed": [
+          {
+            "instrument": "Class C share-sale program",
+            "approx_size": 60000,
+            "status": "planned; nothing issued",
+            "source": "META-CLASS-C-PROGRAM (director-reported)",
+            "unresolved": [
+              "mechanism",
+              "timing",
+              "pricing"
+            ]
+          }
+        ],
+        "original_pricing_terms": "not accessible to this session; unresolved",
+        "valuation_treatment": "FCFF DCF values the business before financing; negative FCFF is discounted at WACC. Issuance at fair value is value-neutral; the effect on existing holders is (issue price - fair value) x new units / total units, plus carry and fees",
+        "robustness_per_unit": {
+          "forward_46m_at_F_580_to_650": [
+            -0.64,
+            0.58
+          ],
+          "class_c_60bn_sold_at_500_to_700": [
+            -5.2,
+            2.69
+          ],
+          "preferred_dividend_carry_10bn_to_30bn_3_years": [
+            -0.31,
+            -0.92
+          ],
+          "notes_negative_carry_1_year_coupon_5_to_5_75pct": [
+            -0.05,
+            -0.09
+          ],
+          "combined_worst": -6.85,
+          "combined_best": 2.92,
+          "fair_value_range": [
+            609.9,
+            619.6
+          ],
+          "decision_robust": true,
+          "why": "the price (623.61) stays above the entry ceiling under every combination (ceiling 554-563)"
+        },
+        "gaap_vs_economic_eps": "GAAP FY2027 EPS will use post-dividend weighted shares (about half these per-unit figures), exclude unsettled forward shares and deduct preferred dividends; economic EPS here is NOPAT per current-share equivalent before financing"
+      },
+      "scenarios_fy2027_2036": {
+        "bear": {
+          "inputs": {
+            "revenue_growth_2027": 0.1,
+            "operating_margin_2027": 0.28,
+            "tax_rate": 0.18,
+            "capex_2027": 185000,
+            "depreciation_2027": 43000,
+            "revenue_growth_2028": 0.07,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.3,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.139,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 0.6,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 22837.0,
+            "other_claims": 18590
+          },
+          "outputs": {
+            "revenue_2027": 281833.0,
+            "revenue_2036": 456142.0,
+            "nopat_2027": 64709.0,
+            "fcff_2027": -77291.0,
+            "fcff_2028": -73325.0,
+            "fcff_2031": 55824.0,
+            "implied_capex_2028": 196768.0,
+            "pv_explicit_2027_2036": 113524.0,
+            "pv_terminal": 676570.0,
+            "terminal_share_of_ev": 0.856,
+            "enterprise_value": 790094.0,
+            "per_unit_adjustments": -7.68,
+            "fair_value_per_unit": 299.39,
+            "economic_eps_2027": 25.15,
+            "derived_pe_2027": 11.9,
+            "ev_to_nopat_2027": 12.2,
+            "implied_incremental_roic_2027_2036": 0.085
+          }
+        },
+        "base": {
+          "inputs": {
+            "revenue_growth_2027": 0.18,
+            "operating_margin_2027": 0.325,
+            "tax_rate": 0.16,
+            "capex_2027": 180000,
+            "depreciation_2027": 44000,
+            "revenue_growth_2028": 0.14,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.36,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.311,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 0.9,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 32624,
+            "other_claims": 9890
+          },
+          "outputs": {
+            "revenue_2027": 302330.0,
+            "revenue_2036": 654041.0,
+            "nopat_2027": 82536.0,
+            "fcff_2027": -53464.0,
+            "fcff_2028": -44573.0,
+            "fcff_2031": 96687.0,
+            "implied_capex_2028": 193445.0,
+            "pv_explicit_2027_2036": 395532.0,
+            "pv_terminal": 1192518.0,
+            "terminal_share_of_ev": 0.751,
+            "enterprise_value": 1588050.0,
+            "per_unit_adjustments": -0.49,
+            "fair_value_per_unit": 616.7,
+            "economic_eps_2027": 32.08,
+            "derived_pe_2027": 19.2,
+            "ev_to_nopat_2027": 19.2,
+            "implied_incremental_roic_2027_2036": 0.185
+          }
+        },
+        "bull": {
+          "inputs": {
+            "revenue_growth_2027": 0.24,
+            "operating_margin_2027": 0.36,
+            "tax_rate": 0.15,
+            "capex_2027": 190000,
+            "depreciation_2027": 45000,
+            "revenue_growth_2028": 0.2,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.4,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.438,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 1.1,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 32624,
+            "other_claims": 9890
+          },
+          "outputs": {
+            "revenue_2027": 317703.0,
+            "revenue_2036": 872611.0,
+            "nopat_2027": 97217.0,
+            "fcff_2027": -47783.0,
+            "fcff_2028": -36699.0,
+            "fcff_2031": 137369.0,
+            "implied_capex_2028": 209928.0,
+            "pv_explicit_2027_2036": 653252.0,
+            "pv_terminal": 1788866.0,
+            "terminal_share_of_ev": 0.733,
+            "enterprise_value": 2442118.0,
+            "per_unit_adjustments": -0.49,
+            "fair_value_per_unit": 948.64,
+            "economic_eps_2027": 37.78,
+            "derived_pe_2027": 25.1,
+            "ev_to_nopat_2027": 25.1,
+            "implied_incremental_roic_2027_2036": 0.267
+          }
+        }
+      },
+      "sensitivity_base_value": {
+        "wacc": {
+          "0.085": 786.5,
+          "0.105": 500.15
+        },
+        "gT": {
+          "0.03": 552.71,
+          "0.05": 708.29
+        },
+        "ronic": {
+          "0.12": 539.46,
+          "0.3": 655.33
+        },
+        "s2cLR": {
+          "0.6": 579.23,
+          "1.2": 636.97
+        },
+        "mT": {
+          "0.33": 556.01,
+          "0.39": 677.4
+        },
+        "g28": {
+          "0.1": 535.0,
+          "0.18": 709.76
+        },
+        "m27": {
+          "0.295": 609.46,
+          "0.355": 623.94
+        },
+        "capex27": {
+          "160000": 633.21,
+          "200000": 600.58
+        },
+        "s2c28_override": {
+          "0.55": 645.47
+        }
+      },
+      "grid_wacc_by_long_run_sales_to_capital": {
+        "wacc=0.085": {
+          "s2cLR=0.6": 747.14,
+          "s2cLR=0.9": 786.5,
+          "s2cLR=1.2": 807.75
+        },
+        "wacc=0.095": {
+          "s2cLR=0.6": 579.23,
+          "s2cLR=0.9": 616.7,
+          "s2cLR=1.2": 636.97
+        },
+        "wacc=0.105": {
+          "s2cLR=0.6": 464.43,
+          "s2cLR=0.9": 500.15,
+          "s2cLR=1.2": 519.5
+        }
+      },
+      "implied_at_price": {
+        "revenue_growth_2028_holding_other_base_inputs": 0.14315,
+        "long_run_margin_holding_other_base_inputs": 0.36341,
+        "long_run_sales_to_capital_holding_other_base_inputs": 0.986,
+        "note": "None means no value of that single input up to the search bound reaches the market price"
+      },
+      "twelve_month": {
+        "present_fair_value": 616.7,
+        "fair_value_in_12_months": 673.2,
+        "expected_price_in_12_months": 678.8,
+        "expected_total_return": 0.092,
+        "expected_excess_vs_voo_pp": -0.3,
+        "probability_total_return_above_voo": 0.496,
+        "entry_ceiling": 560.6,
+        "expected_excess_at_ceiling_pp": 2.74,
+        "scenario_expected_excess_pp": {
+          "base": -0.3,
+          "bear": -14.23,
+          "bull": 14.27
+        }
+      },
+      "market_disagreement": "none: the price implies 2028 growth of 14.3% (base 14%) or a long-run margin of 36.3% (base 36%)",
+      "strongest_counterargument": "AI ranking is lifting ad prices (+14% in Q3) while headcount fell 15%; with a 39% long-run margin value is 677, and in the bull case 949",
+      "missing_fields": [
+        "post-quarter financing terms listed above",
+        "settlement payment schedule",
+        "10-Q lease and purchase commitments",
+        "shares outstanding at the 10-Q cover date"
+      ]
     },
     "GOOGL": {
-      "units_current_share_equivalents_m": 12433.0,
-      "units_basis": "Q3 2026 diluted 12,368M (Class A, B and C have equal economic rights) + 65.0M for the 19.06bn mandatory convertible preferred as converted at 293.45 (conversion terms unverified); preferred dividends (about 1.19bn a year) therefore not deducted",
+      "units_m": 12368,
+      "units_basis": "Q3 2026 diluted weighted average (Class A, B and C have equal economic rights); the mandatory convertible preferred is a claim at its 19,063 issue proceeds instead of added units",
       "sourced_facts": {
-        "q3_2026": {"revenue": 127577, "revenue_growth": 0.25, "google_services": 96302, "search_and_other": 63350, "google_cloud": 30709, "cloud_growth": 1.03, "cloud_operating_income": 11121, "operating_income": 40576, "other_income_net": -8221, "equity_securities_loss": -8664, "net_income_to_common": 26170, "diluted_eps": 2.12, "diluted_shares_m": 12368, "capex": 51355, "operating_cash_flow": 42290, "free_cash_flow": -9065, "ttm_free_cash_flow": 19747, "cash_and_marketable": 265098, "long_term_debt": 125102, "non_marketable_securities": 135230, "deferred_tax_liabilities": 27833, "shares_outstanding_m": 12294},
-        "operating_margin_2026": {"q1": 0.3612, "q2": 0.3403, "q3": 0.3181},
-        "search_and_other_growth_2026": {"q1": 0.1913, "q2": 0.1676, "q3": 0.1199},
-        "financing_completed_2026": {"june_equity_raise_net": 49600, "common_net": 30499, "mandatory_convertible_preferred_net": 19063, "preferred_dividend_rate": 0.0625, "atm_q3_shares_m": 36, "atm_q3_net": 12400, "debt_issued_net_ytd": 85222},
-        "financing_announced_not_completed": {"atm_remaining": 27600, "atm_stated_use": "mainly tax obligations of employee equity grants"},
-        "equity_security_gains_2026_pretax": {"q1": 36915, "q2": 99031, "q3": -8664, "total": 127282, "tax_effect_total": 28200},
-        "capex_guidance": {"fy2026": [175000, 185000], "source": "GOOGL-Q4-2025", "later_guidance": "not accessible (earnings calls)"},
+        "q3_2026": {
+          "revenue": 127577,
+          "revenue_growth": 0.25,
+          "google_services": 96302,
+          "search_and_other": 63350,
+          "google_cloud": 30709,
+          "cloud_growth": 1.03,
+          "cloud_operating_income": 11121,
+          "operating_income": 40576,
+          "other_income_net": -8221,
+          "equity_securities_loss": -8664,
+          "net_income_to_common": 26170,
+          "diluted_eps": 2.12,
+          "diluted_shares_m": 12368,
+          "capex": 51355,
+          "operating_cash_flow": 42290,
+          "free_cash_flow": -9065,
+          "ttm_free_cash_flow": 19747,
+          "cash_and_marketable": 265098,
+          "long_term_debt": 125102,
+          "non_marketable_securities": 135230,
+          "deferred_tax_liabilities": 27833,
+          "shares_outstanding_m": 12294
+        },
+        "operating_margin_2026": {
+          "q1": 0.3612,
+          "q2": 0.3403,
+          "q3": 0.3181
+        },
+        "search_and_other_growth_2026": {
+          "q1": 0.1913,
+          "q2": 0.1676,
+          "q3": 0.1199
+        },
+        "financing_completed_2026": {
+          "june_equity_raise_net": 49600,
+          "common_net": 30499,
+          "mandatory_convertible_preferred_net": 19063,
+          "preferred_dividend_rate": 0.0625,
+          "atm_q3_shares_m": 36,
+          "atm_q3_net": 12400,
+          "debt_issued_net_ytd": 85222
+        },
+        "financing_announced_not_completed": {
+          "atm_remaining": 27600,
+          "atm_stated_use": "mainly tax obligations of employee equity grants"
+        },
+        "equity_security_gains_2026_pretax": {
+          "q1": 36915,
+          "q2": 99031,
+          "q3": -8664,
+          "total": 127282,
+          "tax_effect_total": 28200
+        },
+        "capex_guidance": "superseded; see capex_guidance (revision 2)",
         "cloud_backlog_q1_2026": "over 460bn (CEO statement, GOOGL-Q1-2026)"
       },
-      "derived": {"revenue_2026E": 497269, "revenue_2026E_basis": "9M 357,269 + assumed Q4 140,000", "operating_income_2026E": 164442, "ttm_recurring_eps": 11.01, "ttm_recurring_tax_rate": 0.1472, "pe_ttm_recurring": 26.65, "ttm_gaap_eps": 19.15, "pe_ttm_gaap": 15.32, "capex_2026E": 186953, "net_cash_2026_12_31E": 127518, "investments_after_tax": 107030, "depreciation_growth_q3_yoy": 0.49},
-      "scenarios_fy2027": {
-        "bear": {"revenue_growth": 0.12, "operating_margin": 0.275, "tax": 0.19, "revenue": 556941, "operating_income": 153159, "nopat": 124059, "capex": 220000, "depreciation": 47000, "funding_gap": 48941, "financing_charge": 2202, "ffe": 121856, "ffe_eps": 9.80, "per_unit_adjustments": 16.28, "adjustment_basis": "net cash 127.5bn + investments x0.7", "g": 0.10, "value": 169.4},
-        "base": {"revenue_growth": 0.19, "operating_margin": 0.31, "tax": 0.17, "revenue": 591750, "operating_income": 183443, "nopat": 152257, "capex": 230000, "depreciation": 48000, "funding_gap": 29743, "financing_charge": 1338, "ffe": 150919, "ffe_eps": 12.14, "per_unit_adjustments": 18.87, "adjustment_basis": "net cash 127.5bn + investments 107.0bn after tax", "g": 0.14, "value": 245.6},
-        "bull": {"revenue_growth": 0.26, "operating_margin": 0.335, "tax": 0.15, "revenue": 626559, "operating_income": 209897, "nopat": 178413, "capex": 250000, "depreciation": 50000, "funding_gap": 21587, "financing_charge": 971, "ffe": 177441, "ffe_eps": 14.27, "per_unit_adjustments": 21.13, "adjustment_basis": "net cash 127.5bn + investments 135.2bn untaxed", "g": 0.18, "value": 337.9}
+      "capex_guidance": {
+        "fy2026": [
+          195000,
+          205000
+        ],
+        "fy2027": "increase significantly (no amount)",
+        "source": "GOOGL-Q3-2026-CALL (director-supplied)",
+        "superseded": {
+          "fy2026": [
+            175000,
+            185000
+          ],
+          "source": "GOOGL-Q4-2025"
+        },
+        "nine_month_2026_capex": 131953,
+        "implied_q4_2026_capex": [
+          63047,
+          73047
+        ],
+        "effect_on_base_value_per_unit": -6.2,
+        "effect_breakdown": {
+          "q4_2026_cash": -1.05,
+          "fy2027_capex_260bn_dep_51_5bn_margin_30_5pct_vs_230bn_48bn_31pct": -5.1
+        }
       },
-      "valuation": {"price": 293.45, "base_value": 245.6, "value_vs_price": -0.163, "price_pe_on_base_ffe_ex_adjustments": 22.62, "implied_g": {"r_0.085": 0.1275, "r_0.095": 0.1845, "r_0.105": 0.2359}, "sensitivity_value": {"r_0.085": {"g_0.10": 261.6, "g_0.14": 309.0, "g_0.18": 363.6}, "r_0.095": {"g_0.10": 208.5, "g_0.14": 245.6, "g_0.18": 288.3}, "r_0.105": {"g_0.10": 172.2, "g_0.14": 202.2, "g_0.18": 236.7}}, "scenario_values_at_g_0.14": {"bear": 199.4, "base": 245.6, "bull": 287.7}},
-      "market_disagreement": "price implies 18.5% annual FFE growth against a 14% base; specific view: depreciation (+49% year over year) and Search slowing to 12% keep 2027 operating margin near 31% rather than recovering",
-      "evidence_that_would_reveal_it": ["Q4 2026 and Q1 2027 operating margins", "Search & other growth", "2027 capex guidance"],
-      "strongest_counterargument": "Cloud doubled with backlog above 460bn and rising margins; 18.87 per unit of cash and investments cushions downside; at r 8.5% the base value is 309"
+      "margin_comparisons_pct": {
+        "q1": {
+          "2025": 33.92,
+          "2026": 36.12,
+          "yoy_pp": 2.2
+        },
+        "q2": {
+          "2025": 32.43,
+          "2026": 34.03,
+          "yoy_pp": 1.6
+        },
+        "q3": {
+          "2025": 30.51,
+          "2026": 31.81,
+          "yoy_pp": 1.29
+        },
+        "q4": {
+          "2025": 31.57
+        },
+        "sequential_2026_q1_to_q3_pp": -4.32,
+        "sequential_2025_q1_to_q3_pp": -3.41,
+        "depreciation_yoy_pct": {
+          "q1": 44.5,
+          "q2": 42.1,
+          "q3": 49.2
+        },
+        "correction": "revision 1 cited 36.1% -> 31.8% as compression; that is a sequential Q1-Q3 2026 pattern also seen in 2025; year over year, margins rose in each 2026 quarter, by a shrinking amount"
+      },
+      "other_income_reconciliation": {
+        "nine_months_2026": {
+          "interest_income": 4579,
+          "interest_expense": -2778,
+          "fx": 8,
+          "debt_securities": -526,
+          "equity_securities": 127282,
+          "equity_method": -118,
+          "other": -969,
+          "total": 127478
+        },
+        "ttm_q4_2025_to_q3_2026": {
+          "interest_income": 5789,
+          "interest_expense": -3076,
+          "fx": -56,
+          "debt_securities": -475,
+          "equity_securities": 129584,
+          "equity_method": -204,
+          "other": -901,
+          "total": 130661
+        },
+        "treatment": "all other income is outside NOPAT; interest is reflected through net cash; equity and debt securities and equity-method results through the investment value; FX and other (-961 9M) not valued",
+        "tax_on_2026_equity_gains": 28200
+      },
+      "opening_position": {
+        "cash_and_marketable_2026_09_30": 265098,
+        "long_term_debt_2026_09_30": 125102,
+        "q4_2026_fcff_estimate": -22725.0,
+        "q4_2026_fcff_basis": "assumed Q4 revenue 140,000 x 31% margin x (1 - 17%) + assumed depreciation 9,300 - Q4 capex 68,047 (guidance midpoint 200,000 minus 9M 131,953)",
+        "preferred_dividend_payable_2026_11_15": -298,
+        "net_cash_2026_12_31E": 116973.0
+      },
+      "investment_assets": {
+        "non_marketable_securities_carrying": 135230,
+        "base_after_tax": 107030,
+        "bear": 74921.0,
+        "bull_untaxed": 135230
+      },
+      "other_claims": {
+        "mandatory_convertible_preferred_at_issue_proceeds": 19063,
+        "conversion_terms": "unresolved (SEC blocked)"
+      },
+      "financing_2026": {
+        "completed": "June raise 49.6bn (common 30,499 + 6.25% mandatory convertible preferred 19,063); ATM 36M shares for 12.4bn in Q3; debt 85.2bn issued 9M",
+        "announced_not_completed": "27.6bn ATM capacity, stated use mainly employee-equity tax obligations (covered by expensed stock compensation)",
+        "after_2026_10_28": "not checked (SEC blocked)"
+      },
+      "scenarios_fy2027_2036": {
+        "bear": {
+          "inputs": {
+            "revenue_growth_2027": 0.12,
+            "operating_margin_2027": 0.275,
+            "tax_rate": 0.19,
+            "capex_2027": 280000,
+            "depreciation_2027": 53000,
+            "revenue_growth_2028": 0.08,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.28,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.196,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 0.7,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 74921.0,
+            "other_claims": 19063
+          },
+          "outputs": {
+            "revenue_2027": 556941.0,
+            "revenue_2036": 940313.0,
+            "nopat_2027": 124059.0,
+            "fcff_2027": -102941.0,
+            "fcff_2028": -95245.0,
+            "fcff_2031": 103958.0,
+            "implied_capex_2028": 293390.0,
+            "pv_explicit_2027_2036": 303604.0,
+            "pv_terminal": 1285859.0,
+            "terminal_share_of_ev": 0.809,
+            "enterprise_value": 1589462.0,
+            "per_unit_adjustments": 13.97,
+            "fair_value_per_unit": 142.49,
+            "economic_eps_2027": 10.03,
+            "derived_pe_2027": 14.2,
+            "ev_to_nopat_2027": 12.8,
+            "implied_incremental_roic_2027_2036": 0.093
+          }
+        },
+        "base": {
+          "inputs": {
+            "revenue_growth_2027": 0.19,
+            "operating_margin_2027": 0.305,
+            "tax_rate": 0.17,
+            "capex_2027": 260000,
+            "depreciation_2027": 51500,
+            "revenue_growth_2028": 0.14,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.33,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.397,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 1.0,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 107030,
+            "other_claims": 19063
+          },
+          "outputs": {
+            "revenue_2027": 591750.0,
+            "revenue_2036": 1280153.0,
+            "nopat_2027": 149802.0,
+            "fcff_2027": -58698.0,
+            "fcff_2028": -42194.0,
+            "fcff_2031": 171947.0,
+            "implied_capex_2028": 278235.0,
+            "pv_explicit_2027_2036": 781096.0,
+            "pv_terminal": 2114131.0,
+            "terminal_share_of_ev": 0.73,
+            "enterprise_value": 2895228.0,
+            "per_unit_adjustments": 16.57,
+            "fair_value_per_unit": 250.66,
+            "economic_eps_2027": 12.11,
+            "derived_pe_2027": 20.7,
+            "ev_to_nopat_2027": 19.3,
+            "implied_incremental_roic_2027_2036": 0.196
+          }
+        },
+        "bull": {
+          "inputs": {
+            "revenue_growth_2027": 0.26,
+            "operating_margin_2027": 0.335,
+            "tax_rate": 0.15,
+            "capex_2027": 260000,
+            "depreciation_2027": 51500,
+            "revenue_growth_2028": 0.18,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.37,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.541,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 1.3,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 135230,
+            "other_claims": 19063
+          },
+          "outputs": {
+            "revenue_2027": 626559.0,
+            "revenue_2036": 1590836.0,
+            "nopat_2027": 178413.0,
+            "fcff_2027": -30087.0,
+            "fcff_2028": -6085.0,
+            "fcff_2031": 255076.0,
+            "implied_capex_2028": 283878.0,
+            "pv_explicit_2027_2036": 1295254.0,
+            "pv_terminal": 3016644.0,
+            "terminal_share_of_ev": 0.7,
+            "enterprise_value": 4311898.0,
+            "per_unit_adjustments": 18.85,
+            "fair_value_per_unit": 367.48,
+            "economic_eps_2027": 14.43,
+            "derived_pe_2027": 25.5,
+            "ev_to_nopat_2027": 24.2,
+            "implied_incremental_roic_2027_2036": 0.299
+          }
+        }
+      },
+      "sensitivity_base_value": {
+        "wacc": {
+          "0.085": 313.37,
+          "0.105": 207.59
+        },
+        "gT": {
+          "0.03": 227.0,
+          "0.05": 284.5
+        },
+        "ronic": {
+          "0.12": 222.17,
+          "0.3": 264.91
+        },
+        "s2cLR": {
+          "0.7": 239.19,
+          "1.3": 257.3
+        },
+        "mT": {
+          "0.3": 226.24,
+          "0.36": 275.08
+        },
+        "g28": {
+          "0.1": 220.13,
+          "0.18": 285.42
+        },
+        "m27": {
+          "0.275": 247.75,
+          "0.335": 253.57
+        },
+        "capex27": {
+          "240000": 254.16,
+          "280000": 247.22
+        },
+        "s2c28_override": {
+          "0.6": 257.97
+        }
+      },
+      "grid_wacc_by_long_run_sales_to_capital": {
+        "wacc=0.085": {
+          "s2cLR=0.7": 301.31,
+          "s2cLR=1.0": 313.37,
+          "s2cLR=1.3": 320.33
+        },
+        "wacc=0.095": {
+          "s2cLR=0.7": 239.19,
+          "s2cLR=1.0": 250.66,
+          "s2cLR=1.3": 257.3
+        },
+        "wacc=0.105": {
+          "s2cLR=0.7": 196.66,
+          "s2cLR=1.0": 207.59,
+          "s2cLR=1.3": 213.92
+        }
+      },
+      "implied_at_price": {
+        "revenue_growth_2028_holding_other_base_inputs": 0.19403,
+        "long_run_margin_holding_other_base_inputs": 0.38902,
+        "long_run_sales_to_capital_holding_other_base_inputs": null,
+        "note": "None means no value of that single input up to the search bound reaches the market price"
+      },
+      "twelve_month": {
+        "present_fair_value": 250.66,
+        "fair_value_in_12_months": 273.6,
+        "expected_price_in_12_months": 313.0,
+        "expected_total_return": 0.051,
+        "expected_excess_vs_voo_pp": -4.4,
+        "probability_total_return_above_voo": 0.435,
+        "entry_ceiling": 227.9,
+        "expected_excess_at_ceiling_pp": 2.74,
+        "scenario_expected_excess_pp": {
+          "base": -4.4,
+          "bear": -14.32,
+          "bull": 6.3
+        }
+      },
+      "market_disagreement": "price implies 2028 growth of 19.4% (base 14%) or a long-run margin of 38.9% (base 33%); no long-run capital efficiency alone reaches the price",
+      "strongest_counterargument": "Cloud +103% with backlog above 460bn (Q1) and margins rising year over year; at WACC 8.5% base value is 313, above the price",
+      "missing_fields": [
+        "preferred conversion terms",
+        "10-Q commitments",
+        "2027 capex amount",
+        "filings after 2026-10-28"
+      ]
     },
     "AMZN": {
-      "status": "UNASSESSABLE",
-      "missing_evidence": ["Amazon Q3 2026 earnings release (income statement, cash flow incl. capex and finance-lease principal, segment results, Q4 guidance)", "Amazon Q3 2026 Form 10-Q (leases, purchase commitments, debt)"],
-      "attempted": ["https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/default.aspx (Cloudflare challenge)", "SEC EDGAR copies (undeclared-tool 403)", "company CDN s2.q4cdn.com/299287126 (2026 names unknown; 404)"],
-      "verified": {"close_2026_11_11": 266.17},
-      "interpretation": "missing evidence, not a negative investment result"
+      "status": "ASSESSED (revision 1: UNASSESSABLE)",
+      "units_m": 10929,
+      "units_basis": "Q3 2026 diluted weighted average (common shares outstanding 10,811M plus awards 223M = 11,034M fully diluted)",
+      "sourced_facts": {
+        "q3_2026": {
+          "net_sales": 201944,
+          "net_sales_growth": 0.12,
+          "north_america_sales": 112852,
+          "international_sales": 43108,
+          "aws_sales": 45984,
+          "aws_growth": 0.393,
+          "operating_income": 28076,
+          "operating_margin": 0.139,
+          "aws_operating_income": 17773,
+          "aws_margin": 0.387,
+          "north_america_operating_income": 8723,
+          "international_operating_income": 1580,
+          "interest_income": 1187,
+          "interest_expense": -1691,
+          "other_income_expense": -703,
+          "net_income": 20685,
+          "diluted_eps": 1.89,
+          "diluted_shares_m": 10929
+        },
+        "nine_months_2026": {
+          "net_sales": 584069,
+          "operating_income": 79389,
+          "interest_income": 3617,
+          "interest_expense": -3805,
+          "other_income_expense": 68359,
+          "net_income": 113587,
+          "diluted_eps": 10.42,
+          "oci_available_for_sale_unrealized_gains_net_of_tax": 78788,
+          "oci_tax": 26268,
+          "reclassified_gains_pretax": 4474,
+          "acquisitions_non_marketable_investments_and_other": -63753,
+          "long_term_debt_proceeds": 115100
+        },
+        "ttm_2026_q3": {
+          "net_sales": 797455,
+          "operating_income": 104366,
+          "operating_margin": 0.131,
+          "operating_cash_flow": 168300,
+          "purchases_of_ppe": 215192,
+          "proceeds_and_incentives": 4535,
+          "net_capex": 210657,
+          "free_cash_flow": -42357,
+          "stock_based_compensation": 19873,
+          "finance_lease_principal": 1681,
+          "financing_obligation_principal": 333,
+          "da_including_leases_and_content": 79353,
+          "ppe_acquired_not_yet_paid_increase": 26779,
+          "net_income": 134779,
+          "diluted_eps": 12.37,
+          "aws_sales": 161382,
+          "aws_operating_income": 61020
+        },
+        "balance_2026_09_30": {
+          "cash": 55783,
+          "marketable_securities": 58443,
+          "ppe_net": 508862,
+          "other_assets": 358775,
+          "long_term_debt": 173125,
+          "long_term_lease_liabilities": 98824,
+          "other_long_term_liabilities": 99858
+        },
+        "guidance": {
+          "q4_2026_net_sales": [
+            240000,
+            247000
+          ],
+          "q4_2026_operating_income": [
+            28500,
+            33500
+          ],
+          "fy2026_cash_capex": 220000
+        },
+        "management_projection_not_outcome": "AWS revenue growth of over 40% in both 2027 and 2028 (CEO quote); used at face value only in the bull case"
+      },
+      "investment_gains_separation": {
+        "recurring_measure": "operating income only (NOPAT); all non-operating income excluded",
+        "ttm_gaap_eps": 12.37,
+        "pe_ttm_gaap": 21.6,
+        "ttm_recurring_eps_nopat_per_unit": 7.54,
+        "pe_ttm_recurring": 35.5,
+        "note": "the release does not split other income (68,359 in 9M 2026); it is treated as mainly investment marks (Q3 2025's 9.5bn gain was attributed to Anthropic)"
+      },
+      "investment_assets": {
+        "base_after_tax": 192540.0,
+        "low": 153763.0,
+        "high": 319091.0,
+        "per_unit": {
+          "base": 17.62,
+          "low": 14.07,
+          "high": 29.2
+        },
+        "formula_base": "OCI gains pre-tax 105,056 + (other income 68,359 - reclassified 4,474) + cash invested 63,283 (63,753 less 470 goodwill increase) - tax 39,684 (OCI tax 26,268 + 21% x 63,885); excludes the unknown carrying value at 2025-12-31 (conservative)",
+        "formula_low": "cash invested + 70% x after-tax 2026 marks",
+        "formula_high": "all other assets 358,775 - tax 39,684 (loose upper bound)",
+        "status": "derived bound; exact carrying value and deferred taxes missing (10-Q)"
+      },
+      "cash_identity_ttm": {
+        "economic_fcff": -64244,
+        "basis": "operating cash flow 168,300 - stock compensation 19,873 - net capex 210,657 - lease and financing-obligation principal 2,014",
+        "nopat": 82449.0,
+        "net_investment": 146693.0,
+        "depreciation_equivalent": 65978.0,
+        "use": "2027 depreciation-equivalent 90,000 assumed (~TTM 65,978 scaled by net P&E growth); P&E depreciation alone is not disclosed in the release"
+      },
+      "opening_position": {
+        "cash_and_marketable_2026_09_30": 114226,
+        "long_term_debt_2026_09_30": 173125,
+        "q4_2026_fcff_estimate": -6322.0,
+        "q4_2026_fcff_basis": "Q4 operating income guidance midpoint 31,000 x (1 - 21%) + assumed depreciation-equivalent 17,500 - Q4 cash capex 47,812 (220,000 guidance minus 9M net 172,188) - principal 500",
+        "net_cash_2026_12_31E": -65221.0,
+        "excluded_unknowns": "current portion of long-term debt; finance-lease liabilities inside lease liabilities"
+      },
+      "financing": {
+        "completed_9m_2026": "long-term debt +107.5bn to 173.1bn (proceeds 115.1bn); no equity issuance beyond employee awards (shares outstanding +0.7%); no dividends or buybacks",
+        "after_2026_09_30": "not checked (SEC blocked)",
+        "q3_interest_expense": 1691
+      },
+      "segment_basis_2027": {
+        "aws_2026E": 175003,
+        "retail_2026E": 652566,
+        "aws_q4_2026_assumption": 49200,
+        "base": "AWS +35%, retail +9%, AWS margin 34%, retail 7.5%",
+        "bear": "AWS +25%, retail +6%, 30% / 6.0%",
+        "bull": "AWS +40% (management projection), retail +11%, 37% / 8.5%",
+        "long_run_margin_basis": "2031 mix: base AWS 35.5% of sales at 33% + retail at 8.5% = 17.2%; bear 30.9% at 28% + 6.5% = 13.1%; bull 39.4% at 37% + 10% = 20.6%"
+      },
+      "scenarios_fy2027_2036": {
+        "bear": {
+          "inputs": {
+            "revenue_growth_2027": 0.1002,
+            "operating_margin_2027": 0.1177,
+            "tax_rate": 0.23,
+            "capex_2027": 270000,
+            "depreciation_2027": 85000,
+            "revenue_growth_2028": 0.086,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.131,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.423,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 0.8,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 153763.0,
+            "other_claims": 0
+          },
+          "outputs": {
+            "revenue_2027": 910474.0,
+            "revenue_2036": 1576469.0,
+            "nopat_2027": 82490.0,
+            "fcff_2027": -102510.0,
+            "fcff_2028": -95355.0,
+            "fcff_2031": 27132.0,
+            "implied_capex_2028": 288861.0,
+            "pv_explicit_2027_2036": -47011.0,
+            "pv_terminal": 958794.0,
+            "terminal_share_of_ev": 1.052,
+            "enterprise_value": 911783.0,
+            "per_unit_adjustments": 8.1,
+            "fair_value_per_unit": 91.53,
+            "economic_eps_2027": 7.55,
+            "derived_pe_2027": 12.1,
+            "ev_to_nopat_2027": 11.1,
+            "implied_incremental_roic_2027_2036": 0.071
+          }
+        },
+        "base": {
+          "inputs": {
+            "revenue_growth_2027": 0.145,
+            "operating_margin_2027": 0.1411,
+            "tax_rate": 0.21,
+            "capex_2027": 250000,
+            "depreciation_2027": 90000,
+            "revenue_growth_2028": 0.135,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.172,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 0.799,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 1.1,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 192540.0,
+            "other_claims": 0
+          },
+          "outputs": {
+            "revenue_2027": 947551.0,
+            "revenue_2036": 2008683.0,
+            "nopat_2027": 105602.0,
+            "fcff_2027": -54398.0,
+            "fcff_2028": -39198.0,
+            "fcff_2031": 83130.0,
+            "implied_capex_2028": 263510.0,
+            "pv_explicit_2027_2036": 389719.0,
+            "pv_terminal": 1645678.0,
+            "terminal_share_of_ev": 0.809,
+            "enterprise_value": 2035397.0,
+            "per_unit_adjustments": 11.65,
+            "fair_value_per_unit": 197.89,
+            "economic_eps_2027": 9.66,
+            "derived_pe_2027": 20.5,
+            "ev_to_nopat_2027": 19.3,
+            "implied_incremental_roic_2027_2036": 0.153
+          }
+        },
+        "bull": {
+          "inputs": {
+            "revenue_growth_2027": 0.1713,
+            "operating_margin_2027": 0.157,
+            "tax_rate": 0.19,
+            "capex_2027": 260000,
+            "depreciation_2027": 95000,
+            "revenue_growth_2028": 0.176,
+            "revenue_growth_fades_linearly_to": 0.04,
+            "fade_ends": 2036,
+            "long_run_operating_margin": 0.206,
+            "margin_reaches_long_run_in": 2031,
+            "sales_to_capital_2028": 1.034,
+            "sales_to_capital_2028_basis": "(revenue 2028 - revenue 2027) / net investment 2027",
+            "long_run_sales_to_capital": 1.4,
+            "sales_to_capital_reaches_long_run_in": 2031,
+            "investments_after_tax": 319091.0,
+            "other_claims": 0
+          },
+          "outputs": {
+            "revenue_2027": 969352.0,
+            "revenue_2036": 2422525.0,
+            "nopat_2027": 123299.0,
+            "fcff_2027": -41701.0,
+            "fcff_2028": -18994.0,
+            "fcff_2031": 152288.0,
+            "implied_capex_2028": 273882.0,
+            "pv_explicit_2027_2036": 802545.0,
+            "pv_terminal": 2437240.0,
+            "terminal_share_of_ev": 0.752,
+            "enterprise_value": 3239785.0,
+            "per_unit_adjustments": 23.23,
+            "fair_value_per_unit": 319.67,
+            "economic_eps_2027": 11.28,
+            "derived_pe_2027": 28.3,
+            "ev_to_nopat_2027": 26.3,
+            "implied_incremental_roic_2027_2036": 0.24
+          }
+        }
+      },
+      "sensitivity_base_value": {
+        "wacc": {
+          "0.085": 252.16,
+          "0.105": 160.85
+        },
+        "gT": {
+          "0.03": 179.06,
+          "0.05": 225.6
+        },
+        "ronic": {
+          "0.12": 172.79,
+          "0.3": 210.44
+        },
+        "s2cLR": {
+          "0.8": 183.92,
+          "1.4": 206.39
+        },
+        "mT": {
+          "0.142": 156.56,
+          "0.202": 239.22
+        },
+        "g28": {
+          "0.095": 175.06,
+          "0.175": 223.9
+        },
+        "m27": {
+          "0.1111": 192.89,
+          "0.1711": 202.89
+        },
+        "capex27": {
+          "230000": 202.41,
+          "270000": 193.5
+        },
+        "s2c28_override": {
+          "0.8": 197.9
+        }
+      },
+      "grid_wacc_by_long_run_sales_to_capital": {
+        "wacc=0.085": {
+          "s2cLR=0.8": 237.44,
+          "s2cLR=1.1": 252.16,
+          "s2cLR=1.4": 261.11
+        },
+        "wacc=0.095": {
+          "s2cLR=0.8": 183.92,
+          "s2cLR=1.1": 197.89,
+          "s2cLR=1.4": 206.39
+        },
+        "wacc=0.105": {
+          "s2cLR=0.8": 147.59,
+          "s2cLR=1.1": 160.85,
+          "s2cLR=1.4": 168.93
+        }
+      },
+      "implied_at_price": {
+        "revenue_growth_2028_holding_other_base_inputs": 0.23258,
+        "long_run_margin_holding_other_base_inputs": 0.22249,
+        "long_run_sales_to_capital_holding_other_base_inputs": null,
+        "note": "None means no value of that single input up to the search bound reaches the market price"
+      },
+      "twelve_month": {
+        "present_fair_value": 197.89,
+        "fair_value_in_12_months": 216.7,
+        "expected_price_in_12_months": 273.8,
+        "expected_total_return": 0.0238,
+        "expected_excess_vs_voo_pp": -7.12,
+        "probability_total_return_above_voo": 0.396,
+        "entry_ceiling": 179.9,
+        "expected_excess_at_ceiling_pp": 2.74,
+        "scenario_expected_excess_pp": {
+          "base": -7.12,
+          "bear": -18.01,
+          "bull": 5.35
+        }
+      },
+      "market_disagreement": "price implies 2028 growth of 23.3% (base 13.5%) or a long-run margin of 22.2% (base 17.2%); no capital efficiency alone reaches the price",
+      "strongest_counterargument": "AWS re-accelerated to 39% with record margins, and management projects over 40% in 2027 and 2028; the bull case (320) is above the price",
+      "missing_fields": [
+        "carrying value of Anthropic and other non-marketable investments and related deferred taxes (bounded 14-29 per unit)",
+        "composition of other income (expense)",
+        "P&E depreciation separate from lease and content amortization (2027 effect about +/-2 per unit)",
+        "finance-lease liabilities and current portion of long-term debt (bounded below 4 per unit)",
+        "lease and purchase commitments",
+        "2027 capex guidance",
+        "financing after 2026-09-30"
+      ],
+      "missing_fields_change_decision": false
     }
   },
   "ranking": [
-    {"rank": 1, "symbol": "META", "basis": "smallest gap between price and base value (-7.6%); business attractive, price not"},
-    {"rank": 2, "symbol": "GOOGL", "basis": "base value 16.3% below price; lowest GAAP P/E is an artifact of investment gains"},
-    {"rank": null, "symbol": "AMZN", "basis": "unassessable"}
+    {
+      "rank": 1,
+      "symbol": "META",
+      "basis": "base value 1.1% below price: fairly priced, no margin of safety"
+    },
+    {
+      "rank": 2,
+      "symbol": "GOOGL",
+      "basis": "base value 16.1% below price"
+    },
+    {
+      "rank": 3,
+      "symbol": "AMZN",
+      "basis": "base value 26.0% below price; bull case above price"
+    }
   ],
   "decisions": [
-    {"symbol": "META", "decision": "PASS", "entry_ceiling_per_current_share": 528, "entry_ceiling_after_class_c_dividend": "528 for one Class A plus one Class C share combined", "reason": "price implies 15.8% annual growth in fully financed per-share earnings; base value 581 (18.7x 31.14 - 1.02) is 7.6% below the 628.77 close; no margin of safety"},
-    {"symbol": "GOOGL", "decision": "PASS", "entry_ceiling": 223, "reason": "price implies 18.5% annual growth while operating margin fell from 36.1% to 31.8% in three quarters and Search slowed to 12%; base value 246 is 16.3% below the 293.45 close"},
-    {"symbol": "AMZN", "decision": "UNASSESSABLE", "entry_ceiling": null, "reason": "Q3 2026 financial statements inaccessible; see blocked_or_missing_sources"}
+    {
+      "symbol": "META",
+      "decision": "PASS",
+      "price": 623.61,
+      "base_fair_value": 616.7,
+      "entry_ceiling_per_current_share": 560.6,
+      "entry_ceiling_after_class_c_dividend": "the same amount for one Class A plus one Class C share combined",
+      "reason": "price is within 1.1% of base value; the expected 12-month excess return (-0.3 pp) is below the +2.7 pp hurdle and far inside the bear-bull spread (-14 to +14 pp)"
+    },
+    {
+      "symbol": "GOOGL",
+      "decision": "PASS",
+      "price": 298.7,
+      "base_fair_value": 250.7,
+      "entry_ceiling": 227.9,
+      "reason": "price needs 19.4% 2028 growth or a 38.9% long-run margin, against 14% and 33% in the base case"
+    },
+    {
+      "symbol": "AMZN",
+      "decision": "PASS",
+      "price": 267.44,
+      "base_fair_value": 197.9,
+      "entry_ceiling": 179.9,
+      "reason": "price needs 23.3% 2028 growth or a 22.2% long-run margin, against 13.5% and 17.2%; FCFF stays negative through 2028 in the base case"
+    }
   ],
   "allocation": {
-    "proposed_paper_allocation_usd_100": {"VOO": 1.0, "META": 0.0, "GOOGL": 0.0, "AMZN": 0.0},
-    "constraints_checked": {"voo_between_0_70_and_1_00": true, "stocks_at_most_3": true, "each_stock_at_most_0_10": true, "total": 1.0, "long_only": true, "options_leverage_shorts": false},
-    "status": "recommendation only; not launched; not filled"
+    "proposed_paper_allocation_usd_100": {
+      "VOO": 1.0,
+      "META": 0.0,
+      "GOOGL": 0.0,
+      "AMZN": 0.0
+    },
+    "constraints_checked": {
+      "voo_between_0_70_and_1_00": true,
+      "stocks_at_most_3": true,
+      "each_stock_at_most_0_10": true,
+      "total": 1.0,
+      "long_only": true,
+      "options_leverage_shorts": false
+    },
+    "status": "final for this comparison (all three assessed); recommendation only; not launched; not filled",
+    "revision_1_status_note": "revision 1 called the same allocation final although AMZN was unassessable; it should have been provisional"
   },
   "economics_at_100_usd": {
     "position_size_at_10pct_usd": 10.0,
-    "gross_incremental_usd_if_beats_voo_by": {"10pp": 1.00, "20pp": 2.00},
-    "modeled_round_trip_trading_cost_usd": [0.06, 0.08],
+    "gross_incremental_usd_if_beats_voo_by": {
+      "10pp": 1.0,
+      "20pp": 2.0
+    },
+    "modeled_round_trip_trading_cost_usd": [
+      0.06,
+      0.08
+    ],
     "trading_cost_basis": "registered slippage (10 bps stock, 5 bps VOO) plus fees rounded up to the cent per type; FY2027 SEC/FINRA rates unverified",
-    "registered_model_cost_estimate_per_monthly_call_usd": [0.14, 0.32],
-    "months_of_calls_to_erase_1_usd": [4, 7],
+    "registered_model_cost_estimate_per_monthly_call_usd": [
+      0.14,
+      0.32
+    ],
+    "months_of_calls_to_erase_1_usd": [
+      4,
+      7
+    ],
     "this_session_cost": "unknown billing; not zero",
     "note": "gross forecasts are not net-return claims"
   },
   "forecasts": {
-    "status": "new record; subjective; uncalibrated",
+    "status": "revision 2: new dated forecasts; subjective and uncalibrated",
+    "issued_utc": "2026-11-12T22:51:03Z",
     "definitions": {
-      "relative_return": "R_rel = TSR(stock) - TSR(VOO), percentage points",
-      "tsr": "W_end / P_start - 1; W_end = market value at the end close of every security derived from one share held at the start close (including distributed shares such as META Class C) + cash dividends and distributions with ex-dates after the start session through the end session, not reinvested, no interest, before taxes",
-      "start_session": "the first full NYSE regular session after this record's final response (expected 2026-11-13); start price = its regular-session close",
-      "end_session": "the last NYSE regular session on or before the twelve-month anniversary of the start session date (expected 2027-11-12); end price = its regular-session close",
-      "expected_relative_return": "0.25 x (base value / 2026-11-11 close - 1)",
-      "probability": "P(R_rel > 0) = Phi(expected / 0.27 tracking error)",
-      "direction_rule": "a forecast fails if the realized sign of R_rel differs from the stated direction",
-      "brier": "(probability - 1[R_rel > 0])^2",
+      "probability": "P(stock total return > VOO total return over the window)",
+      "excess_return_units": "percentage points: stock total return minus VOO total return",
+      "total_return": "W_end / P_start - 1, where W_end = end-close value of every security derived from one share held at the start close (including distributed shares such as META Class C) plus cash dividends and distributions with ex-dates after the start session through the end session, not reinvested, before taxes",
+      "start_session": "the first full NYSE regular session that opens after revision 2's final response (expected 2026-11-13); start price = its regular-session close",
+      "end_session": "the last NYSE regular session on or before the twelve-month anniversary of the start session date (expected 2027-11-12)",
+      "assumptions": "VOO fairly priced with expected total return 9.5%; each stock's expected return at fair value equals 9.5% (beta about 1); 25% of the price-value gap closes in 12 months; 12-month tracking error 27 pp; normal approximation",
+      "direction_rule": "a forecast fails if the realized sign of the excess return differs from the stated direction",
+      "brier": "(probability - 1[stock total return > VOO total return])^2",
       "unscorable_if": "any required close or distributed-security value is missing or unresolved",
-      "not_simulated_executions": true,
-      "revisions": "later revisions must append; this record's predictions and their scores are preserved"
+      "calibration_set": "revision-2 forecasts only; not-issued entries excluded",
+      "not_simulated_executions": true
     },
     "items": [
-      {"symbol": "META", "expected_relative_return_pp": -1.9, "probability_outperform_voo": 0.47, "direction": "underperform", "start_price": null, "end_price": null, "voo_start_price": null, "voo_end_price": null, "realized_relative_return_pp": null, "score": null},
-      {"symbol": "GOOGL", "expected_relative_return_pp": -4.1, "probability_outperform_voo": 0.44, "direction": "underperform", "start_price": null, "end_price": null, "voo_start_price": null, "voo_end_price": null, "realized_relative_return_pp": null, "score": null},
-      {"symbol": "AMZN", "expected_relative_return_pp": null, "probability_outperform_voo": 0.5, "probability_label": "uninformed placeholder; not research-based", "direction": null, "direction_scored": false, "brier_only": true, "start_price": null, "end_price": null, "voo_start_price": null, "voo_end_price": null, "realized_relative_return_pp": null, "score": null}
-    ]
+      {
+        "symbol": "META",
+        "forecast_status": "issued",
+        "issued_utc": "2026-11-12T22:51:03Z",
+        "expected_excess_pp": -0.3,
+        "probability_total_return_above_voo": 0.496,
+        "direction": "underperform",
+        "start_price": null,
+        "end_price": null,
+        "voo_start_price": null,
+        "voo_end_price": null,
+        "realized_excess_pp": null,
+        "score": null
+      },
+      {
+        "symbol": "GOOGL",
+        "forecast_status": "issued",
+        "issued_utc": "2026-11-12T22:51:03Z",
+        "expected_excess_pp": -4.4,
+        "probability_total_return_above_voo": 0.435,
+        "direction": "underperform",
+        "start_price": null,
+        "end_price": null,
+        "voo_start_price": null,
+        "voo_end_price": null,
+        "realized_excess_pp": null,
+        "score": null
+      },
+      {
+        "symbol": "AMZN",
+        "forecast_status": "issued",
+        "issued_utc": "2026-11-12T22:51:03Z",
+        "expected_excess_pp": -7.1,
+        "probability_total_return_above_voo": 0.396,
+        "direction": "underperform",
+        "start_price": null,
+        "end_price": null,
+        "voo_start_price": null,
+        "voo_end_price": null,
+        "realized_excess_pp": null,
+        "score": null
+      }
+    ],
+    "note_meta": "META's probability (0.496) is a coin flip; it is still a direction-scored forecast"
   },
   "invalidators": {
     "META": [
-      "Meta's 2027 outlook gives a total-expense midpoint <= 191bn and a capex midpoint <= 170bn (with the base revenue path, base value would be about 667, above the price)",
-      "Q4 2026 revenue >= 76.0bn with GAAP operating margin >= 36% (guidance implies 33.0%)"
+      "Meta's 2027 outlook gives a total-expense midpoint at or below 191bn (about a 36.8% margin on base revenue): revalue, likely above the price",
+      "Q4 2026 revenue at or above 76bn with a GAAP operating margin at or above 36% (guidance implies 33.0%)"
     ],
     "GOOGL": [
-      "Q4 2026 or Q1 2027 consolidated operating margin >= 33.5% with Google Search & other growth >= 15% year over year",
-      "2027 capex guidance <= 200bn while Google Cloud growth stays >= 80% year over year"
+      "Q4 2026 or Q1 2027 consolidated operating margin at or above 33.5% with Google Search & other growth at or above 15% year over year",
+      "Google Cloud growth at or above 80% year over year in Q4 2026 and Q1 2027 with Cloud operating margin at or above 40%"
     ],
-    "reconsider_buy_if": {"META": "price <= 528 per current share with no invalidator pointing the other way", "GOOGL": "price <= 223 with no invalidator pointing the other way"},
-    "rule": "when an invalidator occurs, revise or reject the business view in a new appended record; keep this record and its scores"
+    "AMZN": [
+      "consolidated operating margin at or above 16% in two consecutive quarters by Q2 2027 (Q3 2026: 13.9%)",
+      "AWS growth at or above 40% year over year in Q4 2026 and Q1 2027 with AWS margin at or above 38%"
+    ],
+    "reconsider_buy_if": {
+      "META": "price at or below 560.6 per current share",
+      "GOOGL": "price at or below 227.9",
+      "AMZN": "price at or below 179.9",
+      "condition": "no invalidator pointing the other way"
+    },
+    "rule": "an invalidator triggers a new appended revision of the business view; issued forecasts and their scores are kept"
   },
   "scoring_schedule": {
-    "observation_start": "close of first full NYSE session after the final response (expected 2026-11-13)",
+    "observation_start": "close of the first full NYSE session after revision 2's final response (expected 2026-11-13)",
     "observation_end": "expected 2027-11-12 close",
-    "invalidator_checks": ["on publication of Meta and Alphabet Q4 2026 results and 2027 outlooks (expected late January to early February 2027; dates not verified)", "on publication of Q1 2027 results (expected late April 2027)"],
-    "final_score": "after the 2027-11-12 close (or the session the end rule selects)"
+    "invalidator_checks": [
+      "Q4 2026 results and 2027 outlooks (expected late January to early February 2027; dates not verified)",
+      "Q1 2027 results (expected late April 2027)"
+    ]
   },
   "costs": {
     "orders": [],
@@ -326,30 +1596,953 @@
     "credentials_used": false,
     "broker_connections": false,
     "project_ceiling_usd_12_50": "untouched; not treated as permission to spend",
-    "this_claude_code_session": {"billing": "unknown", "harness_usage_metadata": {"cost_usd_cumulative": 363.26, "covers": "entire multi-day session since 2026-11-05", "nature": "API-equivalent usage metric reported by the harness; not verified billing"}, "claimed_free": false}
+    "this_claude_code_session": {
+      "billing": "unknown",
+      "harness_usage_metadata": {
+        "cost_usd_cumulative": 363.26,
+        "covers": "entire multi-day session since 2026-11-05",
+        "nature": "API-equivalent usage metric reported by the harness; not verified billing"
+      },
+      "claimed_free": false
+    },
+    "revision_2_network_changes": "none"
   },
   "director_previous_record": {
     "status": "unchanged; separate; not inherited",
-    "as_stated_in_assignment": {"decision": "declined an additional META position", "price": 628.77, "price_basis": "2026-11-11 close", "fy2027_fully_financed_economic_eps_per_current_share_equivalent": 27.85, "value_at_22x": 613, "reconsideration_price_approx": 500, "confidence": 0.55},
+    "as_stated_in_assignment": {
+      "decision": "declined an additional META position",
+      "price": 628.77,
+      "price_basis": "2026-11-11 close",
+      "fy2027_fully_financed_economic_eps_per_current_share_equivalent": 27.85,
+      "value_at_22x": 613,
+      "reconsideration_price_approx": 500,
+      "confidence": 0.55
+    },
     "forecast_definition": "not supplied to this session"
   },
   "changes_vs_director": [
-    "Same META PASS, reached differently: base FFE EPS 31.14 (not 27.85), but the multiple is derived (18.7x from r 9.5%, g 14%) rather than assumed at 22x, which by itself implies about 16% annual growth",
-    "Base value 581 (not 613); reconsideration ceiling 528 (not about 500)",
-    "Director's 55% confidence not adopted; P(META beats VOO over 12 months) = 0.47, uncalibrated",
-    "Unverified post-quarter financing bounded and shown not to change the decision",
-    "Alphabet completed (PASS, ceiling 223); Amazon UNASSESSABLE rather than screened",
-    "Proposed allocation 100% VOO"
+    "Same META PASS. Base fair value 616.7 by DCF (derived P/E 19.2x on FY2027 economic EPS of 32.08); the director's 613 came from 27.85 x 22. The levels are close by coincidence, not by construction",
+    "Entry ceiling 560.6 (director: about 500); P(META beats VOO) 0.496, not the director's 55%",
+    "Alphabet and Amazon now valued with the same method; both PASS",
+    "Allocation 100% VOO, now final because all three were assessed"
+  ],
+  "corrections_in_revision_2": [
+    "Valuation method: revision 1 applied a five-year P/E formula with zero payout plus a one-year financing charge, which did not reconcile reinvestment with growth after 2027; replaced by an FCFF DCF with explicit reinvestment and a value-driver terminal value",
+    "Financing cost: revision 1 equated the earnings yield of new stock with an after-tax debt coupon; withdrawn. Financing at fair value is value-neutral; transfers, carry and fees are now computed",
+    "Alphabet margins: the 36.1% -> 31.8% decline is sequential (Q1 to Q3 2026); year over year margins rose 2.2, 1.6 and 1.3 points",
+    "Alphabet other income now reconciled line by line to the 127,478 nine-month total",
+    "Alphabet 2026 capex guidance updated to 195-205bn (director-supplied); effect -6.2 per unit",
+    "Amazon assessed from its Q3 2026 release",
+    "Amazon's 0.50 placeholder withdrawn from the forecasts: forecast_status not_issued, probability null",
+    "Revision 1 called the allocation final while the comparison was incomplete",
+    "Prices updated to the 2026-11-12 closes"
+  ],
+  "history": [
+    {
+      "revision": 1,
+      "written_utc": "2026-11-12T18:18:26Z",
+      "commits": [
+        "31cf3e5",
+        "f4234b1"
+      ],
+      "status": "superseded by revision 2 before its observation window began",
+      "forecast_disposition": {
+        "META": {
+          "forecast_status": "issued (revision 1)",
+          "probability": 0.47,
+          "expected_excess_pp": -1.9,
+          "direction": "underperform",
+          "treatment": "kept unchanged; scored separately as a revision-1 record; not in the revision-2 calibration set"
+        },
+        "GOOGL": {
+          "forecast_status": "issued (revision 1)",
+          "probability": 0.44,
+          "expected_excess_pp": -4.1,
+          "direction": "underperform",
+          "treatment": "kept unchanged; scored separately as a revision-1 record; not in the revision-2 calibration set"
+        },
+        "AMZN": {
+          "forecast_status": "not_issued",
+          "probability": null,
+          "note": "revision 1 recorded 0.50 as an uninformed placeholder; it was not a forecast and is excluded from all scoring"
+        }
+      },
+      "observation_window": "start: close of the first full NYSE session after revision 1's final response (expected 2026-11-13); end: expected 2027-11-12",
+      "record_verbatim": {
+        "record_type": "manual_research_decision",
+        "record_id": "2026-11-12-megacap-research",
+        "question": "Among META, GOOGL and AMZN, does any stock offer enough prospective return at a verified price to justify an additional position alongside VOO, after capital spending, financing, dilution and costs?",
+        "scope": {
+          "exploratory_only": true,
+          "part_of_invest_pilot_1": false,
+          "replaces_or_certifies_registered_universe": false,
+          "real_money_or_software_authorization": false,
+          "edge_established": false
+        },
+        "repo": {
+          "name": "poireprojects/testing-out",
+          "branch": "claude/ai-day-trading-app-i8p65e",
+          "head_sha": "415d1296e23757a8b9f024c4e4b113f02fa2f8fe",
+          "worktree_clean_at_start": true,
+          "files_added_by_this_record": [
+            "research/runs/2026-11-12-megacap-research/RESEARCH.md",
+            "research/runs/2026-11-12-megacap-research/DECISION.json"
+          ],
+          "head_sha_meaning": "HEAD when the research was done; the files were then committed one per commit on top of it",
+          "committed": "after review, on the session owner's explicit instruction (not automatically)",
+          "pushed": "after review, on the session owner's explicit instruction (not automatically)"
+        },
+        "gates_preserved": {
+          "launch": "NOT APPROVED",
+          "paid_dispatch": "BLOCKED",
+          "forward_engine_started": false,
+          "experiment_ledger_written": false,
+          "registration_or_amendment_changed": false,
+          "software_tests_rerun": false
+        },
+        "provenance": {
+          "producer": "Claude Code cloud session",
+          "session_id": "session_01VGaqa4tYLPVV7nasybjDrB",
+          "model_metadata": {
+            "model_identifier_recorded_in_repository": false,
+            "model_identifier_note": "session policy keeps model identifiers out of pushed files; the harness-reported configured and last-served model was stated in the session chat",
+            "effort_level": "max",
+            "read_via": "get_session harness metadata at about 2026-11-12T18:00Z",
+            "verification": "harness-reported; not independently verified"
+          },
+          "relation_to_registered_opus_api_experiment": "none; no API request to the registered model endpoint was made",
+          "record_written_utc": "2026-11-12T18:18:26Z"
+        },
+        "evidence_cutoff_utc": "2026-11-12T17:58:29Z",
+        "sources": [
+          {
+            "id": "META-Q3-2026",
+            "issuer": "Meta Platforms",
+            "document": "Meta Reports Third Quarter 2026 Results (press release, company-hosted PDF)",
+            "period_ended": "2026-09-30",
+            "published": "2026-10-21",
+            "url": "https://s21.q4cdn.com/399680738/files/doc_news/Meta-Reports-Third-Quarter-2026-Results-2026.pdf",
+            "retrieved_utc": "2026-11-12T17:19:42Z",
+            "sha256": "2e3c8324a8ceed11b398000645ad0d117a7bb74f08cdda9c2f97cf51bc48d232"
+          },
+          {
+            "id": "META-Q2-2026",
+            "issuer": "Meta Platforms",
+            "document": "Meta Reports Second Quarter 2026 Results",
+            "period_ended": "2026-06-30",
+            "published": "2026-07-29",
+            "url": "https://s21.q4cdn.com/399680738/files/doc_news/Meta-Reports-Second-Quarter-2026-Results-2026.pdf",
+            "retrieved_utc": "2026-11-12T17:31:52Z",
+            "sha256": "1645ff96b913aed1134061336a6064d144eea84a320718035bae14c8cefc6b38"
+          },
+          {
+            "id": "META-Q1-2026",
+            "issuer": "Meta Platforms",
+            "document": "Meta Reports First Quarter 2026 Results",
+            "period_ended": "2026-03-31",
+            "published": "2026-04-29",
+            "url": "https://s21.q4cdn.com/399680738/files/doc_news/Meta-Reports-First-Quarter-2026-Results-2026.pdf",
+            "retrieved_utc": "2026-11-12T17:31:51Z",
+            "sha256": "cba533c7a252c5d9b81433704f6580fcb1b2a91e048846c6787f91490a45002f"
+          },
+          {
+            "id": "META-Q4-2025",
+            "issuer": "Meta Platforms",
+            "document": "Meta Reports Fourth Quarter and Full Year 2025 Results",
+            "period_ended": "2025-12-31",
+            "published": "2026-01-28",
+            "url": "https://s21.q4cdn.com/399680738/files/doc_news/Meta-Reports-Fourth-Quarter-and-Full-Year-2025-Results-2026.pdf",
+            "retrieved_utc": "2026-11-12T17:31:50Z",
+            "sha256": "1471845e48997966b80b844c3eafcbb04cc7460900c8b1ffb8e073eed5c4e9a0"
+          },
+          {
+            "id": "GOOGL-Q3-2026",
+            "issuer": "Alphabet",
+            "document": "Alphabet Announces Third Quarter 2026 Results (PDF titled 'GOOG Exhibit 99.1 Q3 2026', company-hosted)",
+            "period_ended": "2026-09-30",
+            "published": "2026-10-28",
+            "url": "https://s206.q4cdn.com/479360582/files/doc_financials/2026/q3/2026q3-alphabet-earnings-release.pdf",
+            "retrieved_utc": "2026-11-12T17:57:27Z",
+            "sha256": "2f9b94e9194ea4b462bf754c4b651615ab53518b314550f3402b27aabf0735e9"
+          },
+          {
+            "id": "GOOGL-Q2-2026",
+            "issuer": "Alphabet",
+            "document": "Alphabet Announces Second Quarter 2026 Results",
+            "period_ended": "2026-06-30",
+            "published": "2026-07-22",
+            "url": "https://s206.q4cdn.com/479360582/files/doc_financials/2026/q2/2026q2-alphabet-earnings-release.pdf",
+            "retrieved_utc": "2026-11-12T17:58:29Z",
+            "sha256": "65f35a2e9c287112121f736321c7526d603ba8e0dae27acac56c7d7357602aa8"
+          },
+          {
+            "id": "GOOGL-Q1-2026",
+            "issuer": "Alphabet",
+            "document": "Alphabet Announces First Quarter 2026 Results",
+            "period_ended": "2026-03-31",
+            "published": "2026-04-29",
+            "url": "https://s206.q4cdn.com/479360582/files/doc_financials/2026/q1/2026q1-alphabet-earnings-release.pdf",
+            "retrieved_utc": "2026-11-12T17:58:28Z",
+            "sha256": "a219b3b16dd2471faba3ab040154e29ee1ba61914de82ea82fb027038412d56b"
+          },
+          {
+            "id": "GOOGL-Q4-2025",
+            "issuer": "Alphabet",
+            "document": "Alphabet Announces Fourth Quarter and Fiscal Year 2025 Results",
+            "period_ended": "2025-12-31",
+            "published": "2026-02-04",
+            "url": "https://s206.q4cdn.com/479360582/files/doc_financials/2025/q4/2025q4-alphabet-earnings-release.pdf",
+            "retrieved_utc": "2026-11-12T17:58:01Z",
+            "sha256": "8bb2778772fc60c0290cfeac3b24d345a07b8918a7708ec8fcef7239243922f9"
+          },
+          {
+            "id": "UST-PAR-2026",
+            "issuer": "U.S. Department of the Treasury",
+            "document": "Daily Treasury par yield curve rates, 2026 (CSV)",
+            "period_ended": "2026-11-10",
+            "published": "daily",
+            "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+            "retrieved_utc": "2026-11-12T17:28:55Z",
+            "sha256": "782e0953ac34dd4c9751bc061feae3b1a2e18f0be8c7c181a3d2a472d1bdcbe5",
+            "value_used": {
+              "date": "2026-11-10",
+              "ten_year_par_yield_pct": 4.98
+            }
+          }
+        ],
+        "blocked_or_missing_sources": [
+          {
+            "what": "All SEC EDGAR documents named in the assignment (Meta 10-Q 0001628280-26-066773, 8-K 0001193125-26-450074, 424B5 0001193125-26-446110, information statement 0001628280-26-068935; Alphabet googexhibit991q32026.htm) and any later SEC filings",
+            "result": "HTTP 403 'Your Request Originates from an Undeclared Automated Tool' at 2026-11-12T16:25:14Z",
+            "reason_not_resolved": "SEC requires a declared contact; Riley's email may not be sent and no contact may be invented"
+          },
+          {
+            "what": "investor.atmeta.com (including the offering press release URL), ir.aboutamazon.com (Amazon Q3 2026 release URL), abc.xyz/investor",
+            "result": "HTTP 403 Cloudflare managed challenge (cf-mitigated: challenge) at 2026-11-12T17:18:43Z",
+            "reason_not_resolved": "bot challenge is an access control; not bypassed"
+          },
+          {
+            "what": "Internet Archive copies",
+            "result": "attempt refused by the session's safety classifier (containment-escape risk)",
+            "reason_not_resolved": "not pursued"
+          },
+          {
+            "what": "Meta offering press release on the company CDN (doc_news launch and pricing names)",
+            "result": "HTTP 404"
+          },
+          {
+            "what": "Amazon Q3 2026 earnings release and 10-Q",
+            "result": "company CDN s2.q4cdn.com/299287126: Q3 2025 file exists (HTTP 200) but the same naming returns 404 for Q4 2025 through Q3 2026; 2026 names not discoverable without the challenged IR page"
+          }
+        ],
+        "market_data": {
+          "source": "Yahoo Finance chart API v8 (https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1mo&interval=1d&events=div%7Csplit&includePrePost=false)",
+          "valuation_price_basis": "2026-11-11 regular-session close",
+          "observations": [
+            {
+              "symbol": "META",
+              "close_2026_11_11": 628.77,
+              "retrieved_utc": "2026-11-12T17:29:25Z",
+              "sha256": "c7647e1fd13ea79118d66d12dbc345c88a52e1bb6014fe3fb2a4c158852b538a",
+              "intraday_snapshot": {
+                "price": 624.425,
+                "regular_market_time_utc": "2026-11-12T17:29:23Z"
+              },
+              "check": "matches the director's stated 2026-11-11 close"
+            },
+            {
+              "symbol": "GOOGL",
+              "close_2026_11_11": 293.45,
+              "retrieved_utc": "2026-11-12T17:21:47Z",
+              "sha256": "6f7481cd970ba079b3af5c60db429aab268b36a424fc93caf10c5e151f348fae",
+              "intraday_snapshot": {
+                "price": 300.69,
+                "regular_market_time_utc": "2026-11-12T17:21:44Z"
+              }
+            },
+            {
+              "symbol": "AMZN",
+              "close_2026_11_11": 266.17,
+              "retrieved_utc": "2026-11-12T17:20:56Z",
+              "sha256": "fb8f712cde5e4d3d648a1b71c11ea5bcd58858d83baab6e5b118aee81359cd87",
+              "intraday_snapshot": {
+                "price": 269.33,
+                "regular_market_time_utc": "2026-11-12T17:20:52Z"
+              }
+            },
+            {
+              "symbol": "VOO",
+              "close_2026_11_11": 698.35,
+              "retrieved_utc": "2026-11-12T17:29:56Z",
+              "sha256": "48ad43b432eb6a70bceb0519b712d3c92cb733bd6bdd34bf55dabc97c9656a14",
+              "intraday_snapshot": {
+                "price": 699.5,
+                "regular_market_time_utc": "2026-11-12T17:29:51Z"
+              }
+            }
+          ],
+          "consensus_estimates": "none verified (no accessible dated source); price-implied expectations used instead"
+        },
+        "method": {
+          "fully_financed_economic_earnings_fy2027": "normalized operating income x (1 - tax) - fin_cost x max(funding_gap, 0)",
+          "funding_gap": "capex (Meta: including finance-lease principal) - (NOPAT + depreciation); depreciation is deducted in earnings once and capex enters only via the gap's carrying cost",
+          "stock_compensation": "GAAP expense kept; employee share issuance not added to units (avoids double counting)",
+          "fin_cost_after_tax": 0.045,
+          "fin_cost_rationale": "about the after-tax cost of new debt and close to the earnings yield of new stock at current prices (META 4.95%), so the unverified debt/equity/preferred mix moves EPS by under 0.5%",
+          "value_per_unit": "justified_pe x FFE_EPS + (net cash at 2026-12-31E + after-tax investment assets - other claims) / units",
+          "justified_pe": "terminal_pe x ((1+g)/(1+r))^5; terminal_pe = (1 - gT/ROE_T)/(r - gT)",
+          "parameters": {
+            "r": 0.095,
+            "r_range": [
+              0.085,
+              0.105
+            ],
+            "r_basis": "10-year Treasury 4.98% + assumed equity premium 4.5%, beta about 1",
+            "gT": 0.04,
+            "ROE_T": 0.25,
+            "terminal_pe": 15.27,
+            "base_g": 0.14,
+            "justified_pe_base": 18.68
+          },
+          "implied_growth": "g solving justified_pe(r, g) = (price - per-unit adjustments) / FFE_EPS",
+          "entry_ceiling": "base value / 1.10",
+          "twelve_month_expectation": "expected relative return = 0.25 x (base value / price - 1); P(outperform) = Phi(expected / 0.27)",
+          "normalization": {
+            "META": "exclude Q3 2026 attorneys-general charge 9.89bn (liability deducted from value), Q2 severance 1.18bn, Q1 tax benefit 8.03bn; keep Q2 legal 2.40bn as recurring-type cost",
+            "GOOGL": "exclude gains/losses on equity and debt securities and equity-method results (investments valued separately, after tax); exclude Q4 2025 Waymo compensation charge 2.1bn from trailing comparisons"
+          }
+        },
+        "companies": {
+          "META": {
+            "units_current_share_equivalents_m": 2573,
+            "units_basis": "Q3 2026 diluted weighted average, Class A+B; after the announced Class C stock dividend one current share = one Class A + one Class C share, so per-unit values are unchanged and post-dividend per-share values are half",
+            "class_c": {
+              "status": "board-approved one-time dividend of one Class C share per Class A and Class B share",
+              "charter_effective_date": "2027-01-19",
+              "record_and_payment_dates": "not yet set",
+              "source": "META-Q3-2026"
+            },
+            "sourced_facts": {
+              "q3_2026": {
+                "revenue": 64601,
+                "revenue_growth": 0.26,
+                "operating_income": 12988,
+                "operating_income_ex_charge": 22880,
+                "ag_settlement_charge": 9890,
+                "ag_settlement_max_payments": 18590,
+                "diluted_eps": 3.83,
+                "capex_incl_finance_lease_principal": 34910,
+                "operating_cash_flow": 32786,
+                "free_cash_flow": -2120,
+                "cash_and_marketable": 82449,
+                "long_term_debt": 80922,
+                "non_marketable_equity_investments": 32624,
+                "ad_impressions_growth": 0.1,
+                "price_per_ad_growth": 0.14,
+                "headcount_change": -0.15
+              },
+              "guidance": {
+                "q4_2026_revenue": [
+                  73000,
+                  76000
+                ],
+                "fy2026_total_expenses": [
+                  175000,
+                  179000
+                ],
+                "fy2026_capex_incl_fl_principal": [
+                  135000,
+                  145000
+                ],
+                "q4_2026_tax_rate": [
+                  0.15,
+                  0.17
+                ],
+                "fy2027": "no revenue, expense or capex range; 'continue investing aggressively'; Reality Labs losses around 15bn"
+              },
+              "earlier_items": {
+                "q2_2026_legal_charges": 2400,
+                "q2_2026_severance": 1180,
+                "q2_2026_debt_issued_net": 24910,
+                "q1_2026_tax_benefit": 8030,
+                "buybacks_2026": 0
+              },
+              "fy2025": {
+                "revenue": 200966,
+                "operating_income": 83276,
+                "q4_2025_revenue": 59893
+              }
+            },
+            "derived": {
+              "revenue_2026E": 256212,
+              "revenue_growth_2026E": 0.2749,
+              "normalized_operating_margin_2026E": 0.3524,
+              "implied_q4_2026_operating_margin": 0.3299,
+              "ttm_gaap_eps": 29.32,
+              "pe_ttm_gaap": 21.45,
+              "depreciation_rate_of_avg_net_ppe": 0.1195,
+              "q4_2026_funding_gap": 26892,
+              "net_cash_2026_12_31E": -25365
+            },
+            "financing": {
+              "verified": "24.91bn net debt issued in Q2 2026; long-term debt 80.92bn at 2026-09-30; no 2026 buybacks",
+              "reported_by_director_unverified": [
+                "post-quarter debt and common-share financing (8-K)",
+                "Series A mandatory convertible preferred offering and update (424B5)",
+                "Class A common stock offered in connection with forward sale agreements",
+                "intended 60bn share-sale program"
+              ],
+              "unverified_terms": [
+                "sizes",
+                "prices and discounts",
+                "preferred dividend rate",
+                "conversion rates and dates",
+                "forward settlement dates"
+              ],
+              "bounds": {
+                "funding_need_q4_2026_through_2027_base_bn": 80.4,
+                "units_if_60bn_sold_at_628_77_m": 95.4,
+                "dilution_if_60bn_sold": 0.0371,
+                "base_eps_if_entire_2027_gap_funded_with_stock": 31.05,
+                "cost_per_unit_of_3pct_discount_per_10bn": 0.12
+              },
+              "decision_sensitive_to_unverified_terms": false
+            },
+            "gaap_vs_economic_eps": "FY2027 GAAP diluted EPS will use post-dividend weighted-average shares (about half the per-unit figures), exclude unsettled forward-sale shares and deduct preferred dividends; FFE charges the full funding need of the year per current-share equivalent",
+            "scenarios_fy2027": {
+              "bear": {
+                "revenue_growth": 0.1,
+                "operating_margin": 0.28,
+                "tax": 0.18,
+                "revenue": 281833,
+                "operating_income": 78913,
+                "nopat": 64709,
+                "capex": 185000,
+                "depreciation": 43000,
+                "funding_gap": 77291,
+                "financing_charge": 3478,
+                "ffe": 61231,
+                "ffe_eps": 23.8,
+                "per_unit_adjustments": -8.21,
+                "adjustment_basis": "net cash -25.4bn, investments x0.7, settlement 18.59bn",
+                "g": 0.1,
+                "value": 363.6
+              },
+              "base": {
+                "revenue_growth": 0.18,
+                "operating_margin": 0.325,
+                "tax": 0.16,
+                "revenue": 302330,
+                "operating_income": 98257,
+                "nopat": 82536,
+                "capex": 180000,
+                "depreciation": 44000,
+                "funding_gap": 53464,
+                "financing_charge": 2406,
+                "ffe": 80130,
+                "ffe_eps": 31.14,
+                "per_unit_adjustments": -1.02,
+                "adjustment_basis": "net cash -25.4bn, investments 32.6bn, settlement 9.89bn",
+                "g": 0.14,
+                "value": 580.7
+              },
+              "bull": {
+                "revenue_growth": 0.24,
+                "operating_margin": 0.36,
+                "tax": 0.15,
+                "revenue": 317703,
+                "operating_income": 114373,
+                "nopat": 97217,
+                "capex": 190000,
+                "depreciation": 45000,
+                "funding_gap": 47783,
+                "financing_charge": 2150,
+                "ffe": 95067,
+                "ffe_eps": 36.95,
+                "per_unit_adjustments": -1.02,
+                "g": 0.18,
+                "value": 819.0
+              }
+            },
+            "valuation": {
+              "price": 628.77,
+              "base_value": 580.7,
+              "value_vs_price": -0.0764,
+              "price_pe_on_base_ffe_ex_adjustments": 20.22,
+              "implied_g": {
+                "r_0.085": 0.1025,
+                "r_0.095": 0.1582,
+                "r_0.105": 0.2085
+              },
+              "sensitivity_value": {
+                "r_0.085": {
+                  "g_0.10": 621.6,
+                  "g_0.14": 743.4,
+                  "g_0.18": 883.5
+                },
+                "r_0.095": {
+                  "g_0.10": 485.6,
+                  "g_0.14": 580.7,
+                  "g_0.18": 690.2
+                },
+                "r_0.105": {
+                  "g_0.10": 392.4,
+                  "g_0.14": 469.3,
+                  "g_0.18": 557.9
+                }
+              },
+              "scenario_values_at_g_0.14": {
+                "bear": 436.3,
+                "base": 580.7,
+                "bull": 689.2
+              }
+            },
+            "market_disagreement": "none robust: price implies 15.8% annual FFE growth against a 14% base",
+            "strongest_counterargument": "AI-driven ad pricing (+14%) with headcount down 15%: if 2027 expenses grow no faster than revenue, FFE EPS is about 37 and value 690-820; the 2027 expense path is assumed before Meta's own 2027 outlook"
+          },
+          "GOOGL": {
+            "units_current_share_equivalents_m": 12433.0,
+            "units_basis": "Q3 2026 diluted 12,368M (Class A, B and C have equal economic rights) + 65.0M for the 19.06bn mandatory convertible preferred as converted at 293.45 (conversion terms unverified); preferred dividends (about 1.19bn a year) therefore not deducted",
+            "sourced_facts": {
+              "q3_2026": {
+                "revenue": 127577,
+                "revenue_growth": 0.25,
+                "google_services": 96302,
+                "search_and_other": 63350,
+                "google_cloud": 30709,
+                "cloud_growth": 1.03,
+                "cloud_operating_income": 11121,
+                "operating_income": 40576,
+                "other_income_net": -8221,
+                "equity_securities_loss": -8664,
+                "net_income_to_common": 26170,
+                "diluted_eps": 2.12,
+                "diluted_shares_m": 12368,
+                "capex": 51355,
+                "operating_cash_flow": 42290,
+                "free_cash_flow": -9065,
+                "ttm_free_cash_flow": 19747,
+                "cash_and_marketable": 265098,
+                "long_term_debt": 125102,
+                "non_marketable_securities": 135230,
+                "deferred_tax_liabilities": 27833,
+                "shares_outstanding_m": 12294
+              },
+              "operating_margin_2026": {
+                "q1": 0.3612,
+                "q2": 0.3403,
+                "q3": 0.3181
+              },
+              "search_and_other_growth_2026": {
+                "q1": 0.1913,
+                "q2": 0.1676,
+                "q3": 0.1199
+              },
+              "financing_completed_2026": {
+                "june_equity_raise_net": 49600,
+                "common_net": 30499,
+                "mandatory_convertible_preferred_net": 19063,
+                "preferred_dividend_rate": 0.0625,
+                "atm_q3_shares_m": 36,
+                "atm_q3_net": 12400,
+                "debt_issued_net_ytd": 85222
+              },
+              "financing_announced_not_completed": {
+                "atm_remaining": 27600,
+                "atm_stated_use": "mainly tax obligations of employee equity grants"
+              },
+              "equity_security_gains_2026_pretax": {
+                "q1": 36915,
+                "q2": 99031,
+                "q3": -8664,
+                "total": 127282,
+                "tax_effect_total": 28200
+              },
+              "capex_guidance": {
+                "fy2026": [
+                  175000,
+                  185000
+                ],
+                "source": "GOOGL-Q4-2025",
+                "later_guidance": "not accessible (earnings calls)"
+              },
+              "cloud_backlog_q1_2026": "over 460bn (CEO statement, GOOGL-Q1-2026)"
+            },
+            "derived": {
+              "revenue_2026E": 497269,
+              "revenue_2026E_basis": "9M 357,269 + assumed Q4 140,000",
+              "operating_income_2026E": 164442,
+              "ttm_recurring_eps": 11.01,
+              "ttm_recurring_tax_rate": 0.1472,
+              "pe_ttm_recurring": 26.65,
+              "ttm_gaap_eps": 19.15,
+              "pe_ttm_gaap": 15.32,
+              "capex_2026E": 186953,
+              "net_cash_2026_12_31E": 127518,
+              "investments_after_tax": 107030,
+              "depreciation_growth_q3_yoy": 0.49
+            },
+            "scenarios_fy2027": {
+              "bear": {
+                "revenue_growth": 0.12,
+                "operating_margin": 0.275,
+                "tax": 0.19,
+                "revenue": 556941,
+                "operating_income": 153159,
+                "nopat": 124059,
+                "capex": 220000,
+                "depreciation": 47000,
+                "funding_gap": 48941,
+                "financing_charge": 2202,
+                "ffe": 121856,
+                "ffe_eps": 9.8,
+                "per_unit_adjustments": 16.28,
+                "adjustment_basis": "net cash 127.5bn + investments x0.7",
+                "g": 0.1,
+                "value": 169.4
+              },
+              "base": {
+                "revenue_growth": 0.19,
+                "operating_margin": 0.31,
+                "tax": 0.17,
+                "revenue": 591750,
+                "operating_income": 183443,
+                "nopat": 152257,
+                "capex": 230000,
+                "depreciation": 48000,
+                "funding_gap": 29743,
+                "financing_charge": 1338,
+                "ffe": 150919,
+                "ffe_eps": 12.14,
+                "per_unit_adjustments": 18.87,
+                "adjustment_basis": "net cash 127.5bn + investments 107.0bn after tax",
+                "g": 0.14,
+                "value": 245.6
+              },
+              "bull": {
+                "revenue_growth": 0.26,
+                "operating_margin": 0.335,
+                "tax": 0.15,
+                "revenue": 626559,
+                "operating_income": 209897,
+                "nopat": 178413,
+                "capex": 250000,
+                "depreciation": 50000,
+                "funding_gap": 21587,
+                "financing_charge": 971,
+                "ffe": 177441,
+                "ffe_eps": 14.27,
+                "per_unit_adjustments": 21.13,
+                "adjustment_basis": "net cash 127.5bn + investments 135.2bn untaxed",
+                "g": 0.18,
+                "value": 337.9
+              }
+            },
+            "valuation": {
+              "price": 293.45,
+              "base_value": 245.6,
+              "value_vs_price": -0.163,
+              "price_pe_on_base_ffe_ex_adjustments": 22.62,
+              "implied_g": {
+                "r_0.085": 0.1275,
+                "r_0.095": 0.1845,
+                "r_0.105": 0.2359
+              },
+              "sensitivity_value": {
+                "r_0.085": {
+                  "g_0.10": 261.6,
+                  "g_0.14": 309.0,
+                  "g_0.18": 363.6
+                },
+                "r_0.095": {
+                  "g_0.10": 208.5,
+                  "g_0.14": 245.6,
+                  "g_0.18": 288.3
+                },
+                "r_0.105": {
+                  "g_0.10": 172.2,
+                  "g_0.14": 202.2,
+                  "g_0.18": 236.7
+                }
+              },
+              "scenario_values_at_g_0.14": {
+                "bear": 199.4,
+                "base": 245.6,
+                "bull": 287.7
+              }
+            },
+            "market_disagreement": "price implies 18.5% annual FFE growth against a 14% base; specific view: depreciation (+49% year over year) and Search slowing to 12% keep 2027 operating margin near 31% rather than recovering",
+            "evidence_that_would_reveal_it": [
+              "Q4 2026 and Q1 2027 operating margins",
+              "Search & other growth",
+              "2027 capex guidance"
+            ],
+            "strongest_counterargument": "Cloud doubled with backlog above 460bn and rising margins; 18.87 per unit of cash and investments cushions downside; at r 8.5% the base value is 309"
+          },
+          "AMZN": {
+            "status": "UNASSESSABLE",
+            "missing_evidence": [
+              "Amazon Q3 2026 earnings release (income statement, cash flow incl. capex and finance-lease principal, segment results, Q4 guidance)",
+              "Amazon Q3 2026 Form 10-Q (leases, purchase commitments, debt)"
+            ],
+            "attempted": [
+              "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/default.aspx (Cloudflare challenge)",
+              "SEC EDGAR copies (undeclared-tool 403)",
+              "company CDN s2.q4cdn.com/299287126 (2026 names unknown; 404)"
+            ],
+            "verified": {
+              "close_2026_11_11": 266.17
+            },
+            "interpretation": "missing evidence, not a negative investment result"
+          }
+        },
+        "ranking": [
+          {
+            "rank": 1,
+            "symbol": "META",
+            "basis": "smallest gap between price and base value (-7.6%); business attractive, price not"
+          },
+          {
+            "rank": 2,
+            "symbol": "GOOGL",
+            "basis": "base value 16.3% below price; lowest GAAP P/E is an artifact of investment gains"
+          },
+          {
+            "rank": null,
+            "symbol": "AMZN",
+            "basis": "unassessable"
+          }
+        ],
+        "decisions": [
+          {
+            "symbol": "META",
+            "decision": "PASS",
+            "entry_ceiling_per_current_share": 528,
+            "entry_ceiling_after_class_c_dividend": "528 for one Class A plus one Class C share combined",
+            "reason": "price implies 15.8% annual growth in fully financed per-share earnings; base value 581 (18.7x 31.14 - 1.02) is 7.6% below the 628.77 close; no margin of safety"
+          },
+          {
+            "symbol": "GOOGL",
+            "decision": "PASS",
+            "entry_ceiling": 223,
+            "reason": "price implies 18.5% annual growth while operating margin fell from 36.1% to 31.8% in three quarters and Search slowed to 12%; base value 246 is 16.3% below the 293.45 close"
+          },
+          {
+            "symbol": "AMZN",
+            "decision": "UNASSESSABLE",
+            "entry_ceiling": null,
+            "reason": "Q3 2026 financial statements inaccessible; see blocked_or_missing_sources"
+          }
+        ],
+        "allocation": {
+          "proposed_paper_allocation_usd_100": {
+            "VOO": 1.0,
+            "META": 0.0,
+            "GOOGL": 0.0,
+            "AMZN": 0.0
+          },
+          "constraints_checked": {
+            "voo_between_0_70_and_1_00": true,
+            "stocks_at_most_3": true,
+            "each_stock_at_most_0_10": true,
+            "total": 1.0,
+            "long_only": true,
+            "options_leverage_shorts": false
+          },
+          "status": "recommendation only; not launched; not filled"
+        },
+        "economics_at_100_usd": {
+          "position_size_at_10pct_usd": 10.0,
+          "gross_incremental_usd_if_beats_voo_by": {
+            "10pp": 1.0,
+            "20pp": 2.0
+          },
+          "modeled_round_trip_trading_cost_usd": [
+            0.06,
+            0.08
+          ],
+          "trading_cost_basis": "registered slippage (10 bps stock, 5 bps VOO) plus fees rounded up to the cent per type; FY2027 SEC/FINRA rates unverified",
+          "registered_model_cost_estimate_per_monthly_call_usd": [
+            0.14,
+            0.32
+          ],
+          "months_of_calls_to_erase_1_usd": [
+            4,
+            7
+          ],
+          "this_session_cost": "unknown billing; not zero",
+          "note": "gross forecasts are not net-return claims"
+        },
+        "forecasts": {
+          "status": "new record; subjective; uncalibrated",
+          "definitions": {
+            "relative_return": "R_rel = TSR(stock) - TSR(VOO), percentage points",
+            "tsr": "W_end / P_start - 1; W_end = market value at the end close of every security derived from one share held at the start close (including distributed shares such as META Class C) + cash dividends and distributions with ex-dates after the start session through the end session, not reinvested, no interest, before taxes",
+            "start_session": "the first full NYSE regular session after this record's final response (expected 2026-11-13); start price = its regular-session close",
+            "end_session": "the last NYSE regular session on or before the twelve-month anniversary of the start session date (expected 2027-11-12); end price = its regular-session close",
+            "expected_relative_return": "0.25 x (base value / 2026-11-11 close - 1)",
+            "probability": "P(R_rel > 0) = Phi(expected / 0.27 tracking error)",
+            "direction_rule": "a forecast fails if the realized sign of R_rel differs from the stated direction",
+            "brier": "(probability - 1[R_rel > 0])^2",
+            "unscorable_if": "any required close or distributed-security value is missing or unresolved",
+            "not_simulated_executions": true,
+            "revisions": "later revisions must append; this record's predictions and their scores are preserved"
+          },
+          "items": [
+            {
+              "symbol": "META",
+              "expected_relative_return_pp": -1.9,
+              "probability_outperform_voo": 0.47,
+              "direction": "underperform",
+              "start_price": null,
+              "end_price": null,
+              "voo_start_price": null,
+              "voo_end_price": null,
+              "realized_relative_return_pp": null,
+              "score": null
+            },
+            {
+              "symbol": "GOOGL",
+              "expected_relative_return_pp": -4.1,
+              "probability_outperform_voo": 0.44,
+              "direction": "underperform",
+              "start_price": null,
+              "end_price": null,
+              "voo_start_price": null,
+              "voo_end_price": null,
+              "realized_relative_return_pp": null,
+              "score": null
+            },
+            {
+              "symbol": "AMZN",
+              "expected_relative_return_pp": null,
+              "probability_outperform_voo": 0.5,
+              "probability_label": "uninformed placeholder; not research-based",
+              "direction": null,
+              "direction_scored": false,
+              "brier_only": true,
+              "start_price": null,
+              "end_price": null,
+              "voo_start_price": null,
+              "voo_end_price": null,
+              "realized_relative_return_pp": null,
+              "score": null
+            }
+          ]
+        },
+        "invalidators": {
+          "META": [
+            "Meta's 2027 outlook gives a total-expense midpoint <= 191bn and a capex midpoint <= 170bn (with the base revenue path, base value would be about 667, above the price)",
+            "Q4 2026 revenue >= 76.0bn with GAAP operating margin >= 36% (guidance implies 33.0%)"
+          ],
+          "GOOGL": [
+            "Q4 2026 or Q1 2027 consolidated operating margin >= 33.5% with Google Search & other growth >= 15% year over year",
+            "2027 capex guidance <= 200bn while Google Cloud growth stays >= 80% year over year"
+          ],
+          "reconsider_buy_if": {
+            "META": "price <= 528 per current share with no invalidator pointing the other way",
+            "GOOGL": "price <= 223 with no invalidator pointing the other way"
+          },
+          "rule": "when an invalidator occurs, revise or reject the business view in a new appended record; keep this record and its scores"
+        },
+        "scoring_schedule": {
+          "observation_start": "close of first full NYSE session after the final response (expected 2026-11-13)",
+          "observation_end": "expected 2027-11-12 close",
+          "invalidator_checks": [
+            "on publication of Meta and Alphabet Q4 2026 results and 2027 outlooks (expected late January to early February 2027; dates not verified)",
+            "on publication of Q1 2027 results (expected late April 2027)"
+          ],
+          "final_score": "after the 2027-11-12 close (or the session the end rule selects)"
+        },
+        "costs": {
+          "orders": [],
+          "fills": [],
+          "simulated_executions": [],
+          "trading_costs_incurred_usd": 0,
+          "registered_api_experiment_dispatches": 0,
+          "additional_external_api_or_data_spend_usd": 0,
+          "paid_data_used": false,
+          "credentials_used": false,
+          "broker_connections": false,
+          "project_ceiling_usd_12_50": "untouched; not treated as permission to spend",
+          "this_claude_code_session": {
+            "billing": "unknown",
+            "harness_usage_metadata": {
+              "cost_usd_cumulative": 363.26,
+              "covers": "entire multi-day session since 2026-11-05",
+              "nature": "API-equivalent usage metric reported by the harness; not verified billing"
+            },
+            "claimed_free": false
+          }
+        },
+        "director_previous_record": {
+          "status": "unchanged; separate; not inherited",
+          "as_stated_in_assignment": {
+            "decision": "declined an additional META position",
+            "price": 628.77,
+            "price_basis": "2026-11-11 close",
+            "fy2027_fully_financed_economic_eps_per_current_share_equivalent": 27.85,
+            "value_at_22x": 613,
+            "reconsideration_price_approx": 500,
+            "confidence": 0.55
+          },
+          "forecast_definition": "not supplied to this session"
+        },
+        "changes_vs_director": [
+          "Same META PASS, reached differently: base FFE EPS 31.14 (not 27.85), but the multiple is derived (18.7x from r 9.5%, g 14%) rather than assumed at 22x, which by itself implies about 16% annual growth",
+          "Base value 581 (not 613); reconsideration ceiling 528 (not about 500)",
+          "Director's 55% confidence not adopted; P(META beats VOO over 12 months) = 0.47, uncalibrated",
+          "Unverified post-quarter financing bounded and shown not to change the decision",
+          "Alphabet completed (PASS, ceiling 223); Amazon UNASSESSABLE rather than screened",
+          "Proposed allocation 100% VOO"
+        ],
+        "environment_changes": {
+          "repo_changes": "the two files listed above only",
+          "network_allowlist_hosts_added_with_owner_approval": [
+            "investor.atmeta.com",
+            "s21.q4cdn.com",
+            "ir.aboutamazon.com",
+            "s2.q4cdn.com",
+            "abc.xyz",
+            "d18rn0p25nwr6d.cloudfront.net",
+            "query1.finance.yahoo.com",
+            "home.treasury.gov",
+            "s206.q4cdn.com"
+          ],
+          "environment": "testing-out (personal)"
+        },
+        "limitations": [
+          "Earnings releases, not 10-Qs: debt maturities, lease and purchase commitments, Meta's settlement payment schedule and preferred terms are unverified",
+          "FY2027 figures are assumptions; r and g dominate value",
+          "No verified consensus; VOO's own expected return not estimated (forecasts assume a fairly priced stock matches VOO)",
+          "Twelve-month single-path forecasts have little statistical power; one outcome cannot establish skill"
+        ]
+      }
+    }
   ],
   "environment_changes": {
-    "repo_changes": "the two files listed above only",
-    "network_allowlist_hosts_added_with_owner_approval": ["investor.atmeta.com", "s21.q4cdn.com", "ir.aboutamazon.com", "s2.q4cdn.com", "abc.xyz", "d18rn0p25nwr6d.cloudfront.net", "query1.finance.yahoo.com", "home.treasury.gov", "s206.q4cdn.com"],
-    "environment": "testing-out (personal)"
+    "revision_1": {
+      "repo_changes": "the two files listed above only",
+      "network_allowlist_hosts_added_with_owner_approval": [
+        "investor.atmeta.com",
+        "s21.q4cdn.com",
+        "ir.aboutamazon.com",
+        "s2.q4cdn.com",
+        "abc.xyz",
+        "d18rn0p25nwr6d.cloudfront.net",
+        "query1.finance.yahoo.com",
+        "home.treasury.gov",
+        "s206.q4cdn.com"
+      ],
+      "environment": "testing-out (personal)"
+    },
+    "revision_2": "none"
   },
   "limitations": [
-    "Earnings releases, not 10-Qs: debt maturities, lease and purchase commitments, Meta's settlement payment schedule and preferred terms are unverified",
-    "FY2027 figures are assumptions; r and g dominate value",
-    "No verified consensus; VOO's own expected return not estimated (forecasts assume a fairly priced stock matches VOO)",
-    "Twelve-month single-path forecasts have little statistical power; one outcome cannot establish skill"
+    "Earnings releases, not 10-Qs: debt maturities, commitments, Meta's financing terms and settlement schedule, Alphabet's preferred terms and Amazon's investment carrying values are unresolved (bounded above)",
+    "Values are dominated by WACC, the long-run margin and growth; terminal value is 73-81% of base EV",
+    "Q4 2026 cash flows are treated as of the valuation date; book tax rates are used, so the cash-tax deferral from immediate expensing of equipment is not credited (conservative)",
+    "No verified consensus; VOO's own expected return is assumed, not estimated",
+    "One twelve-month path per stock has little statistical power; no edge is established"
   ]
 }
