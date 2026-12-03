@@ -46,6 +46,11 @@ agents itself the first time each one is used: `api-stockpilot-semis`, `api-stoc
 desk is a separate, persistent StarNet agent with its own memory. The three desks run at the same time. If you
 type the name of an agent from your StarNet roster for a desk, that desk runs on that agent's model.
 
+StarNet's log will say `identity fallback: agent api-stockpilot-semis not in roster ... run proceeds on the
+station persona/default model`. That is expected. The desk still gets its own agent, transcript and memory
+(StarNet keys them by the session id), but it runs on your station's default model unless you name a roster agent
+for it.
+
 ## A trading day
 
 Times are New York time. Colorado time is two hours earlier. The exchange calendar decides which days are trading
@@ -145,7 +150,7 @@ The parts below were checked as follows.
 | Part | How |
 |---|---|
 | Schedule, deadline, LATE/MISSING, lead decision, sizing, fills at the quote, stops/targets, close-out, early close (13:00), holidays/weekends, result, record, next-day prompt with the agent's own history, restarts without duplicate model runs or trades, StarNet offline, late lead, unverified pick, demo/live exclusion | `tests/test_sector_desk.py`: the real engine, calendar, desk and StarNet client on a manual clock, with **demo prices** and a **scripted StarNet stand-in** (`tests/sector_fake.py`, which runs no agent). The test asserts that the three research requests are in flight at the same time, on three different session agents |
-| StarNet interface | A **real StarNet v0.15.5** sidecar, with a free local model (Llama 3.2 3B on CPU) as its provider, received the three concurrent research requests on three session agents. The desk stored and validated what came back, and a resend of a stored request was answered by StarNet's replay, not a second run. The clock and prices in that run were simulated. Results are in the release notes for 1.4.0 |
+| StarNet interface | A **real StarNet v0.15.5** sidecar, with a free local model (Llama 3.2 3B on CPU) as its provider, accepted the three research requests sent together. It created the three session agents `api-stockpilot-semis`, `api-stockpilot-banks` and `api-stockpilot-airlines` and ran them, with StockPilot's real client, request bodies and Idempotency-Keys. The clock and prices in that run were simulated. That small CPU model takes tens of minutes per brief, so a full real research-to-close day was not run here. Real research quality depends on the model your StarNet uses |
 | Real paper fills | `AlpacaPaperFills` placed a real fractional DAY limit buy and a market sale of NVDA on an Alpaca **paper** account on 2026-12-03 (0.033397 sh, $149.678 → $149.692). Resending the same client order id returned the existing order instead of creating a second one |
 | Real quotes | The desk reads quotes through StockPilot's existing Alpaca data connection, the same code the scanner uses. That connection could not be authenticated from the development environment, so the desk's quote handling was tested on demo prices |
 
