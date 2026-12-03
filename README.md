@@ -456,7 +456,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-852 automated tests. 844 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
+865 automated tests. 857 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
 run only when you ask. They cover the uninstall/shutdown handshake
 (open live positions block it; keep vs. delete data and saved keys), opportunity ranking and market regimes, the AI
 picking mode, approach comparison and confidence calibration, walk-forward/train-validation-test evaluation, cost

@@ -7,7 +7,7 @@ Scope: the whole repository at the 1.4.0 commit, 477 tracked files:
 | `stockpilot/` (the app) | 18.8k, plus 5.2k lines of QML |
 | `autotrader/` | 11.2k |
 | `scripts/` | 5.4k |
-| `tests/` | 610 test functions, 852 collected |
+| `tests/` | 610 test functions, 865 collected |
 
 Method:
 
