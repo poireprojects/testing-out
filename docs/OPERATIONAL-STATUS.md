@@ -53,6 +53,7 @@ All four keep running with autopilot off. The ledger is append-only and hash-cha
 | in-app backtests | No: historical data only |
 | `--self-test` and window self-tests | No |
 | research and report scripts in `scripts/` | No: historical data only. The phase-4 collectors also refuse anything that looks like a live key and refuse the vault (2020-07-27 → 2022-10-31). **Exception:** `live_paper_shots.py` runs the real app in paper mode and can place paper orders unless started with `--no-autopilot` |
+| StarNet news check (1.3.0; off by default; paper only) | No. After a paper buy is already decided, it sends a research task to StarNet on this computer (127.0.0.1) and records the answer. It never places, changes, delays or cancels an order. See `docs/STARNET.md` |
 | paper mode with **autopilot on** | **Yes**: paper orders from the five strategies |
 | live mode | Not possible as configured: no live authorization, and no strategy has evidence |
 

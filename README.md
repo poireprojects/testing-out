@@ -354,6 +354,15 @@ until there are at least 30 of each, that it's still unproven. It also checks wh
 anything (higher confidence → better outcomes?) and shows the AI cost per decision. AI decisions can't be
 backtested honestly, so this comparison is made going forward.
 
+### Does reading the news help? (StarNet, shadow mode)
+
+In paper mode, StockPilot can ask a [StarNet](https://starnetos.com) research agent about each buy it has already
+decided on. The agent checks the company's news and SEC filings published before the decision and answers KEEP,
+SKIP or UNKNOWN with a source. It never changes an order. **AI Activity → starnet news check** compares what
+skipping would have done with the actual paper trades. It counts only answers that arrived before the entry
+filled, and says plainly if most arrive late. It is off by default. Setup and the Windows steps are in
+[`docs/STARNET.md`](docs/STARNET.md).
+
 ---
 
 ## Brokerage facts this design is based on (checked November 2026)
@@ -437,7 +446,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-783 automated tests. 775 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
+850 automated tests. 842 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
 run only when you ask. They cover the uninstall/shutdown handshake
 (open live positions block it; keep vs. delete data and saved keys), opportunity ranking and market regimes, the AI
 picking mode, approach comparison and confidence calibration, walk-forward/train-validation-test evaluation, cost
@@ -449,6 +458,11 @@ order submission, duplicate prevention, lost responses, partial fills, network f
 external closes, protective-stop fallback, trailing stops, emergency stop, daily loss limit, end-of-day flatten, a
 complete simulated trading day (P/L reconciled to the cent against the simulated broker's cash), paper/live
 separation, the backtester's realism rules, and loading the real interface (`--self-test`).
+
+The StarNet news check is tested against a simulated StarNet (`tests/starnet_fake.py`, which runs no agent):
+KEEP, SKIP and UNKNOWN; answers without a dated source before the decision recorded as UNKNOWN; late answers
+reported apart; StarNet offline; retries and restarts that replay instead of paying twice; and paper buys handed
+over with the order unchanged. One real round trip is described in `docs/STARNET.md`.
 
 They also cover the research tooling:
 * the phase-4 integrity corrections;

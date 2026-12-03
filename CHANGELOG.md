@@ -7,6 +7,29 @@ Build numbers are the GitHub release numbers (`build-N`). Before version 1.1.0 t
 None of these changes turned on live trading. Every broker test used Alpaca's **paper** (pretend-money) account.
 No strategy tested so far has passed its pre-registered test after trading costs.
 
+## 1.3.0 · 2026-12-03
+
+### StarNet news check (shadow mode, paper only, off by default)
+- When StockPilot decides to buy in paper mode, it can ask one StarNet research agent whether the company's recent
+  news says KEEP, SKIP or UNKNOWN, with a reason, a source link and the source's publication time. It runs in the
+  background and never delays the scanner or changes, delays or cancels an order. StockPilot keeps sole control of
+  Alpaca.
+- Uses StarNet's own local API (verified against StarNet v0.15.4 and v0.15.5). StockPilot finds the desktop app's
+  port by itself.
+- Answers count only with a link and a publication time from before the buy decision. Anything else is recorded
+  as UNKNOWN.
+- One request per ticker per day and a daily cap. Retries and restarts replay StarNet's saved answer instead of
+  paying for a second run.
+- AI Activity → "starnet news check" shows every candidate's verdict, reason, source and whether the answer came
+  before the paper entry (in time) or after it (late). It also shows losses avoided, winning profits missed,
+  research cost (unknown costs stay visible), the net difference against the original paper trades, and how many
+  candidates got a usable answer in time. It says plainly when most answers are late.
+- Settings → "StarNet news check (shadow)": create or paste the shared key, check the connection for free, send
+  one test request, and set the daily cap, news age and cost.
+- How to set it up on Windows: `docs/STARNET.md`.
+
+No change to trading strategies, safety rules or live trading. In demo and live mode the news check does not exist.
+
 ## 1.2.0 · 2026-11-08
 
 ### Release notes and version numbers
