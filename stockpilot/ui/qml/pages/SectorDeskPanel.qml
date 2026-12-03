@@ -149,7 +149,7 @@ Rectangle {
                             }
                             Txt { text: modelData.reason; color: Theme.textDim; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                             Txt { visible: (modelData.exitReason || "") !== "" || (modelData.sizeNote || "") !== "" || (modelData.note || "") !== ""
-                                  text: [modelData.exitReason ? "exit: " + modelData.exitReason : "", modelData.sizeNote || "", modelData.status === "not_filled" || modelData.status === "pending_entry" ? (modelData.note || "") : "", modelData.fees !== undefined && modelData.status === "closed" ? "fees " + root.px(modelData.fees) + " · spread paid " + root.px(modelData.spread) : ""].filter(function(x) { return x !== "" }).join(" · ")
+                                  text: [modelData.exitReason ? "exit: " + modelData.exitReason : "", modelData.sizeNote || "", modelData.status === "not_filled" || modelData.status === "pending_entry" || /^(waiting|partly sold|close-out waiting|sale not filled)/.test(modelData.note || "") ? (modelData.note || "") : "", modelData.fees !== undefined && modelData.status === "closed" ? "fees " + root.px(modelData.fees) + " · spread paid " + root.px(modelData.spread) : ""].filter(function(x) { return x !== "" }).join(" · ")
                                   color: Theme.textMuted; font.pixelSize: 11; Layout.fillWidth: true; wrapMode: Text.WordWrap; elide: Text.ElideNone }
                         }
                     }
@@ -334,7 +334,7 @@ Rectangle {
             }
             Txt {
                 visible: d.position !== undefined && d.position !== null
-                text: d.position ? (d.position.entry ? ("bought " + root.px(d.position.entry) + " " + d.position.entryAt + (d.position.exit ? " → sold " + root.px(d.position.exit) + " " + d.position.exitAt + " · " + root.money(d.position.pnl) : " · holding")) : "not filled: " + (d.position.note || "")) : ""
+                text: d.position ? (d.position.entry ? ("bought " + root.px(d.position.entry) + " " + d.position.entryAt + (d.position.status === "closed" ? " → sold " + root.px(d.position.exit) + " " + d.position.exitAt + " · " + root.money(d.position.pnl) : " · holding" + (/^(waiting|partly sold|close-out waiting)/.test(d.position.note || "") ? " · " + d.position.note : ""))) : "not filled: " + (d.position.note || "")) : ""
                 color: d.position && d.position.pnl !== null && d.position.pnl !== undefined ? Theme.pnlColor(d.position.pnl) : Theme.textDim
                 font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap; elide: Text.ElideNone
             }

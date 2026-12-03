@@ -1048,15 +1048,22 @@ class TradingEngine:
                 acct = b.get_account()
                 mine = self.account.account_number if self.account else None
                 if acct.is_paper and acct.account_number.upper().startswith("PA") and acct.account_number != mine:
-                    return AlpacaPaperFills(b, self.clock.now)
-                self.emit("warning", "ai", "sector agents: using simulated fills",
-                          "the sector agents' Alpaca keys belong to the scanner's own paper account, so their orders "
-                          "could not be kept apart; fills are simulated at the live bid/ask instead")
+                    return AlpacaPaperFills(b, self.clock.now, account=acct.account_number)
+                self._sector_fills_warning("the sector agents' Alpaca keys belong to the scanner's own paper account, "
+                                           "so their orders could not be kept apart; new positions use fills "
+                                           "simulated at the live bid/ask instead")
         except Exception as exc:
             log.warning("sector paper account unavailable: %s", exc)
-            self.emit("warning", "ai", "sector agents: using simulated fills",
-                      f"their separate Alpaca paper account didn't answer ({str(exc)[:120]})")
+            self._sector_fills_warning(f"their separate Alpaca paper account didn't answer ({str(exc)[:120]}); new "
+                                       "positions use simulated fills")
         return QuoteFills(self.clock.now)
+
+    def _sector_fills_warning(self, msg: str) -> None:
+        key = (self.clock.now().astimezone(ET).date(), msg[:60])
+        seen = self.__dict__.setdefault("_sector_fills_warned", set())
+        if key not in seen:
+            seen.add(key)
+            self.emit("warning", "ai", "sector agents: using simulated fills", msg)
 
     def scanner_day(self, day: str) -> dict:
         """The existing scanner's result for one session, for the side-by-side comparison."""

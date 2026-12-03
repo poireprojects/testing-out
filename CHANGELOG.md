@@ -7,6 +7,35 @@ Build numbers are the GitHub release numbers (`build-N`). Before version 1.1.0 t
 None of these changes turned on live trading. Every broker test used Alpaca's **paper** (pretend-money) account.
 No strategy tested so far has passed its pre-registered test after trading costs.
 
+## 1.4.1 · 2026-12-03
+
+### Sector agents: correctness fixes (paper only)
+- **Partial sales.** A sale that only partly filled used to close the whole position and count only the sold
+  shares, so the rest stayed held. A sale that Alpaca canceled was retried under the same order id and never
+  went through. Now:
+  - the position stays open with the shares that are left, and the rest is sold under a new order id;
+  - cash, fees and the result count both sales.
+- **Each position keeps its own account.** After a restart, a position is bought, sold and checked only with the
+  fill method and Alpaca paper account that opened it. If that account isn't available (its keys were removed or
+  replaced, or it doesn't answer), the position waits and says so. It is never sold at a simulated price or on
+  another account.
+- **Fresh quotes only.** StockPilot no longer:
+  - buys or makes a simulated sale at a quote older than your "max data age" (90 s by default);
+  - judges a stop or target on an old quote;
+  - scores a comparison with an old quote.
+
+  The lead is told when a quote isn't usable. A stock without fresh prices is left out of the day's comparison,
+  and the result names it.
+- **The lead's deadline is judged by when its answer arrived.** An answer that came after the deadline was
+  traded if the app hadn't checked yet, for example after the laptop was busy or right after a restart. Now it
+  is kept for the record and never traded.
+- The Overview shows a position that is waiting for its account, partly sold, or waiting for a fresh quote. The
+  fills label names the paper account it uses.
+- A lead prompt no longer fails when a nominated stock has no quote at the open.
+- Databases from 1.4.0 are upgraded in place.
+
+No change to trading strategies, safety rules or live trading.
+
 ## 1.4.0 · 2026-12-03
 
 ### Premarket sector agents (paper only, off by default)

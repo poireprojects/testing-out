@@ -16,7 +16,7 @@ exist. Its portfolio is tracked separately from the scanner's trades.
 
 ## What you need
 
-- StockPilot 1.4.0 or newer, in **paper** mode, with your Alpaca paper keys saved (the same setup the scanner
+- StockPilot 1.4.1 or newer, in **paper** mode, with your Alpaca paper keys saved (the same setup the scanner
   uses; the desk reads its quotes from that connection).
 - StarNet 0.15.4 or newer running on the same computer, with its API turned on. If the 1.3.0 news check already
   connects, nothing more is needed. Otherwise follow [STARNET.md](STARNET.md) (create the key in Settings, restart
@@ -61,7 +61,7 @@ days, so holidays and early closes are handled.
 | 8:30 | Three research requests go out at once, one per desk. Each includes premarket prices with their timestamps, the companies, peers and the desk's **own earlier calls and how they turned out** | Three cards marked "RESEARCHING · n min"; a notification |
 | by 9:20 | Each desk returns a brief: one pick or a pass, what changed, whether it affects one company or the whole group, the primary source and its publication time, how much the stock already moved, why an opportunity may remain, the highest price it would pay, and a stop | "PICK NVDA" or "PASS" with the reasoning and a link to the source |
 | 9:20 | Deadline. A brief that arrives later is kept and labelled **LATE**; the lead never sees it. No brief at all is labelled **MISSING** | LATE / MISSING in amber |
-| 9:30 | The lead sees the timely, verified picks and the live bid/ask. It chooses up to two names and a dollar size for each, or holds cash, and says why it passed on the others. If nothing was nominated, the desk holds cash without calling the lead, so there is no charge | The lead card: buys, passes and reasons |
+| 9:30 | The lead sees the timely, verified picks and the live bid/ask (or is told that a quote isn't usable). It chooses up to two names and a dollar size for each, or holds cash, and says why it passed on the others. If nothing was nominated, the desk holds cash without calling the lead, so there is no charge | The lead card: buys, passes and reasons |
 | after the answer | A **new** quote is fetched. A buy fills against it only if the ask is at or below the agent's highest price and the spread is within your limit. If not, the app keeps checking for up to 30 minutes after the open (20-minute lead window plus 10). The app never claims a price from before the answer | Bought price and time, or "not filled" with the reason |
 | during the day | Stops and targets are watched on live quotes | Holding / sold, with $ result |
 | 3:50 (12:50 on early-close days) | Everything is sold (your "flatten before close" setting) | Exit prices |
@@ -103,7 +103,17 @@ When a buy is cut down, the card says so ("sized down from $50.00 to $20.00 by y
   - Buys are marketable DAY limit orders, never above the agent's highest price. Sales are market orders.
   - Each order carries a deterministic client order id (`sp-sector-YYYYMMDD-TICKER-in` / `-out`), so a restart
     finds the order it already sent instead of sending another.
-  - The card shows "ALPACA PAPER FILLS".
+  - The card shows "ALPACA PAPER FILLS" and the account's last four characters.
+- **Each position keeps the account that opened it.** The fill method is chosen once a day, at the open. A
+  position is then only ever traded there, including after a restart. If that account isn't available (its keys
+  were removed or replaced, or it doesn't answer), the position shows "waiting" and is not touched until the
+  account is back. It is never moved to simulated fills or to another account.
+- **Partial sales.** If a sale fills only partly, the position stays open with what's left. The rest is sold
+  under a new order id (`-out2`, `-out3`, …). Cash, fees and the result count every part.
+- **Fresh quotes only.** A buy, a simulated sale, a stop or a target uses a quote no older than your "max data
+  age" setting (90 s by default). A close-out on a real paper account is a market order and doesn't wait for a
+  quote. The comparison prices also have to be fresh. A stock without them is left out of that day's scores,
+  and the result says which.
 
 ## Judging it
 
@@ -132,6 +142,9 @@ When a buy is cut down, the card says so ("sized down from $50.00 to $20.00 by y
   unanswered requests are sent again with the same key and body. StarNet then replays the saved answer, or waits
   for the run still in progress, instead of starting a new run. Nothing is run or paid for twice.
 - There is one research request per desk per day and one lead request per day, enforced by the database.
+- The lead's deadline (the open plus the lead window, 20 minutes by default) is judged by when its answer actually
+  reached StockPilot. An answer that arrives later is kept for the record and never traded, even if the app hadn't
+  checked the clock yet. This also applies to an answer StarNet replays after a restart.
 - Each buy is written to the database before any order. After a restart, a decision that was already executed
   isn't executed again. A real paper order is looked up by its client order id.
 - If StockPilot starts after 9:20, there is no research that day: all three briefs show as MISSING and the
@@ -149,6 +162,7 @@ The parts below were checked as follows.
 
 | Part | How |
 |---|---|
+| Partial sales, each position keeping its fill method and account across restarts, fresh quotes for fills and comparisons, the lead deadline judged by arrival time, upgrading a 1.4.0 database | `tests/test_sector_correctness.py` (1.4.1): same setup as below, plus a stand-in for a second Alpaca paper account. Each test fails on 1.4.0 |
 | Schedule, deadline, LATE/MISSING, lead decision, sizing, fills at the quote, stops/targets, close-out, early close (13:00), holidays/weekends, result, record, next-day prompt with the agent's own history, restarts without duplicate model runs or trades, StarNet offline, late lead, unverified pick, demo/live exclusion | `tests/test_sector_desk.py`: the real engine, calendar, desk and StarNet client on a manual clock, with **demo prices** and a **scripted StarNet stand-in** (`tests/sector_fake.py`, which runs no agent). The test asserts that the three research requests are in flight at the same time, on three different session agents |
 | StarNet interface | A **real StarNet v0.15.5** sidecar, with a free local model (Llama 3.2 3B on CPU) as its provider, accepted the three research requests sent together. It created the three session agents `api-stockpilot-semis`, `api-stockpilot-banks` and `api-stockpilot-airlines` and ran them, with StockPilot's real client, request bodies and Idempotency-Keys. Each agent began its own industry research. The first model steps were web searches for "JPMorgan Chase overnight news", "Delta Air Lines earnings", "semiconductor news December 3 2026" and "Bank of America overnight news". The clock and prices in that run were simulated. That small CPU model needed about 9 minutes per step, so no brief finished within 45 minutes and the run was stopped. A full real research-to-close day was not run here. Real research quality depends on the model your StarNet uses |
 | Real paper fills | `AlpacaPaperFills` placed a real fractional DAY limit buy and a market sale of NVDA on an Alpaca **paper** account on 2026-12-03 (0.033397 sh, $149.678 → $149.692). Resending the same client order id returned the existing order instead of creating a second one |

@@ -45,13 +45,15 @@ def build(tmp_path, fake: SectorStarNet, day: date = DAY, start=(8, 25), setting
     return rig
 
 
-def attach(rig, fake: SectorStarNet) -> SectorDesk:
+def attach(rig, fake: SectorStarNet, fills_factory=None, data=None) -> SectorDesk:
+    """A new desk on the same database: also how a restart is simulated."""
     if rig.engine.sectors is not None:
         rig.engine.sectors.shutdown()
-    desk = SectorDesk(rig.db, lambda: rig.engine.settings, rig.clock.now, rig.calendar, rig.data, mode="paper",
+    desk = SectorDesk(rig.db, lambda: rig.engine.settings, rig.clock.now, rig.calendar, data or rig.data, mode="paper",
                       api_key=lambda: KEY, costs=rig.engine.costs, sleep=lambda s: None,
                       client_factory=lambda s, k: StarNetClient("http://127.0.0.1:8787", k, transport=fake.transport()),
-                      fills_factory=lambda: QuoteFills(rig.clock.now), scanner_pnl=rig.engine.scanner_day)
+                      fills_factory=fills_factory or (lambda: QuoteFills(rig.clock.now)),
+                      scanner_pnl=rig.engine.scanner_day)
     rig.engine.sectors = desk
     return desk
 

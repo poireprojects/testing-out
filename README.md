@@ -456,7 +456,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-865 automated tests. 857 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
+871 automated tests. 863 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
 run only when you ask. They cover the uninstall/shutdown handshake
 (open live positions block it; keep vs. delete data and saved keys), opportunity ranking and market regimes, the AI
 picking mode, approach comparison and confidence calibration, walk-forward/train-validation-test evaluation, cost
@@ -478,8 +478,10 @@ The sector agents are tested on a manual clock with demo prices and a scripted S
 (`tests/sector_fake.py`): three research requests in flight at once on three StarNet session agents, the 9:20
 deadline with late and missing briefs, unverified picks, the lead decision, sizing within your limits, fills after
 the decision at a new quote, close-out on normal and early-close days, holidays, StarNet offline, a late lead, and
-restarts during research and after the trade with no second model run or trade. What was checked against the real
-StarNet and a real paper account is in `docs/SECTOR-AGENTS.md`.
+restarts during research and after the trade with no second model run or trade. Since 1.4.1 they also cover a
+sale that fills only partly, each position keeping its own fill method and paper account across restarts, fresh
+quotes for fills and comparisons, a lead answer judged by when it arrived, and upgrading a 1.4.0 database. What was
+checked against the real StarNet and a real paper account is in `docs/SECTOR-AGENTS.md`.
 
 They also cover the research tooling:
 * the phase-4 integrity corrections;

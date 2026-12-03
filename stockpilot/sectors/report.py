@@ -158,7 +158,7 @@ def sector_view(db: Optional[Database], settings: AppSettings, now: datetime, *,
         dec = json.loads(row["decision_json"] or "{}")
         ls = row["lead_status"]
         lead = {"status": ls or "waiting", "note": row["lead_note"] or "", "summary": dec.get("summary") or "",
-                "decidedAt": _hm(row["decided_at"]), "fillsLabel": row["fills_label"] or "",
+                "decidedAt": _hm(row["decided_at"]), "fillsLabel": _fills_label(row["fills_label"], row["fills_account"]),
                 "fillsReal": row["fills_kind"] == "alpaca_paper", "passed": dec.get("passed") or [], "buys": []}
         lead["statusText"] = {
             None: f"decides at the open ({_fmt(from_iso(row['open_at']).astimezone(ET))} New York)",
@@ -189,9 +189,12 @@ def sector_view(db: Optional[Database], settings: AppSettings, now: datetime, *,
                           "grossUsd": _money(r.get("gross_usd")), "feesUsd": _money(r.get("fees_usd")),
                           "spreadUsd": _money(r.get("spread_usd")), "modelCostUsd": _money(r.get("model_cost_usd")),
                           "modelKnown": bool(r.get("model_cost_known")), "tokens": r.get("tokens") or 0,
-                          "baselineUsd": _money(r.get("baseline_usd")), "baselineLabel": r.get("baseline_label") or "",
+                          "baselineUsd": _money(r.get("baseline_usd")),
+                          "baselineLabel": (r.get("baseline_label") or "") + (
+                              f"; not scored: no fresh quote for {', '.join(r['stale_quotes'])}"
+                              if r.get("stale_quotes") else ""),
                           "scannerNetUsd": _money(sc.get("net_usd")), "scannerTrades": sc.get("trades"),
-                          "fillsLabel": r.get("fills_label") or "",
+                          "fillsLabel": _fills_label(r.get("fills_label"), r.get("fills_account")),
                           "tradingPct": (r["trading_usd"] / r["deployed_usd"] * 100) if r.get("deployed_usd") else None,
                           "baselinePct": (r["baseline_usd"] / r["baseline_dollars"] * 100)
                           if r.get("baseline_usd") is not None and r.get("baseline_dollars") else None,
@@ -265,6 +268,12 @@ def _stamp(iso: Optional[str]) -> str:
         return ""
     ny = t.astimezone(ET)
     return f"{ny:%b} {ny.day}, {_fmt(ny)} New York"
+
+
+def _fills_label(label: Optional[str], account: Optional[str]) -> str:
+    if label and account and account != "simulated":
+        return f"{label} · account …{account[-4:]}"
+    return label or ""
 
 
 def _position(p: dict) -> dict:

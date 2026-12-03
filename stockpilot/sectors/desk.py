@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS sector_days(
   decided_at TEXT,
   decision_quotes TEXT, decision_quotes_at TEXT,
   exit_quotes TEXT, exit_quotes_at TEXT,
-  fills_kind TEXT, fills_label TEXT,
+  fills_kind TEXT, fills_label TEXT, fills_account TEXT,
+  lead_by_at TEXT, lead_received_at TEXT,
   capital_start REAL,
   status TEXT NOT NULL,
   finalized_at TEXT,
@@ -110,6 +111,7 @@ CREATE TABLE IF NOT EXISTS sector_positions(
   symbol TEXT NOT NULL,
   status TEXT NOT NULL,
   fills_kind TEXT NOT NULL,
+  fills_account TEXT,
   planned_dollars REAL, max_entry_price REAL, stop_pct REAL, target_pct REAL,
   lead_reason TEXT,
   size_note TEXT,
@@ -119,7 +121,8 @@ CREATE TABLE IF NOT EXISTS sector_positions(
   entry_bid REAL, entry_ask REAL, entry_quote_time TEXT,
   stop_price REAL, target_price REAL,
   exit_client_id TEXT, exit_order_id TEXT, exit_price REAL, exit_time TEXT, exit_reason TEXT,
-  exit_bid REAL, exit_ask REAL,
+  exit_bid REAL, exit_ask REAL, exit_quote_time TEXT,
+  exit_qty REAL NOT NULL DEFAULT 0, exit_value REAL NOT NULL DEFAULT 0, exit_attempts INTEGER NOT NULL DEFAULT 0,
   fees REAL NOT NULL DEFAULT 0, spread_cost REAL NOT NULL DEFAULT 0, realized_pnl REAL,
   note TEXT,
   UNIQUE(day, symbol)
@@ -129,9 +132,24 @@ CREATE TABLE IF NOT EXISTS sector_positions(
 ROLES = tuple(d.id for d in DESKS)
 
 
+# columns added after 1.4.0: a 1.4.0 database gets them in place (existing rows keep their values)
+ADDED_COLUMNS = {
+    "sector_days": [("fills_account", "TEXT"), ("lead_by_at", "TEXT"), ("lead_received_at", "TEXT")],
+    "sector_positions": [("fills_account", "TEXT"), ("exit_quote_time", "TEXT"),
+                         ("exit_qty", "REAL NOT NULL DEFAULT 0"), ("exit_value", "REAL NOT NULL DEFAULT 0"),
+                         ("exit_attempts", "INTEGER NOT NULL DEFAULT 0")],
+}
+
+
 def ensure_schema(db: Database) -> None:
     with db._lock:
         db._conn.executescript(SCHEMA_SQL)
+        for table, cols in ADDED_COLUMNS.items():
+            have = {r[1] for r in db._conn.execute(f"PRAGMA table_info({table})").fetchall()}
+            for name, decl in cols:
+                if name not in have:
+                    db._conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
+        db._conn.commit()
 
 
 def _at(day: date, hhmm: str) -> datetime:
@@ -139,17 +157,46 @@ def _at(day: date, hhmm: str) -> datetime:
     return datetime.combine(day, time(h, m), tzinfo=ET)
 
 
-def _quote_row(symbol: str, snap) -> dict:
+def quote_problem(q: Optional[Quote], now: datetime, max_age_s: float) -> str:
+    """Why a quote can't be used to fill or to price a comparison ("" = usable): no two-sided quote, or too old."""
+    if q is None or q.bid <= 0 or q.ask <= 0 or q.ask < q.bid:
+        return "no live bid/ask"
+    if q.timestamp is None:
+        return "the quote has no time"
+    age = (now - q.timestamp).total_seconds()
+    if age > max_age_s:
+        return f"the quote is {age:.0f}s old (your limit is {max_age_s:.0f}s)"
+    return ""
+
+
+def _quote_row(symbol: str, snap, now: Optional[datetime] = None, max_age_s: Optional[float] = None) -> dict:
     if snap is None:
-        return {"symbol": symbol, "price": None}
+        return {"symbol": symbol, "price": None, "fresh": False}
     q = snap.quote
     mv = (snap.price / snap.prev_close - 1) * 100 if snap.prev_close else None
-    return {"symbol": symbol, "price": float(snap.price), "prev_close": float(snap.prev_close or 0),
-            "move_pct": mv, "time": to_iso(snap.timestamp),
-            "time_et": snap.timestamp.astimezone(ET).strftime("%H:%M") if snap.timestamp else "",
-            "bid": float(q.bid) if q else None, "ask": float(q.ask) if q else None,
-            "spread_bps": float(q.spread_bps) if q and q.spread_bps != float("inf") else None,
-            "quote_time": to_iso(q.timestamp) if q else None}
+    row = {"symbol": symbol, "price": float(snap.price), "prev_close": float(snap.prev_close or 0),
+           "move_pct": mv, "time": to_iso(snap.timestamp),
+           "time_et": snap.timestamp.astimezone(ET).strftime("%H:%M") if snap.timestamp else "",
+           "bid": float(q.bid) if q else None, "ask": float(q.ask) if q else None,
+           "spread_bps": float(q.spread_bps) if q and q.spread_bps != float("inf") else None,
+           "quote_time": to_iso(q.timestamp) if q else None}
+    if now is not None and max_age_s is not None:
+        why = quote_problem(q, now, max_age_s)
+        row["fresh"] = not why
+        row["quote_age_s"] = round((now - q.timestamp).total_seconds(), 1) if q and q.timestamp else None
+        if why:
+            row["stale_note"] = why
+    return row
+
+
+def _account(f) -> str:
+    """Which account a fill method trades: "simulated", or the Alpaca paper account number."""
+    return str(getattr(f, "account", "") or ("simulated" if f.kind == "simulated" else ""))
+
+
+def _usable(row: Optional[dict]) -> bool:
+    """A recorded quote row counts for a comparison only if it was fresh when recorded (1.4.0 rows: no flag)."""
+    return bool(row) and row.get("fresh", True) is not False
 
 
 class SectorDesk:
@@ -160,6 +207,7 @@ class SectorDesk:
     ENTRY_RETRY_SECONDS = 15.0
     ENTRY_WINDOW_AFTER_LEAD_MIN = 10
     REAL_ORDER_TIMEOUT_S = 60.0
+    FILLS_RETRY_SECONDS = 60.0
 
     def __init__(self, db: Database, settings: Callable[[], AppSettings], now: Callable[[], datetime],
                  calendar: MarketCalendar, data, *, mode: str,
@@ -176,7 +224,9 @@ class SectorDesk:
         self.client_factory = client_factory or (lambda s, k: StarNetClient(s.starnet.address, k,
                                                                              timeout_s=s.starnet.timeout_seconds))
         self.fills_factory = fills_factory or (lambda: QuoteFills(now))
-        self._fills = None
+        self._fills_by: dict[tuple[str, str], Any] = {}       # (kind, account) -> the object that fills it
+        self._fills_tried: dict[tuple[str, str], datetime] = {}
+        self._waiting_warned: set[int] = set()
         self.costs = costs or CostModel()
         self.sleep = sleep
         self.scanner_pnl = scanner_pnl
@@ -337,9 +387,10 @@ class SectorDesk:
         if row["lead_status"] is None and now >= t["open"] and row["status"] != "closed":
             self._open_decision(now, day, t, s)
             row = self.db.query_one("SELECT * FROM sector_days WHERE day=?", (day,))
-        if row["lead_status"] == "sent" and now > t["lead_by"]:
-            self.db.execute("UPDATE sector_days SET lead_status='late', lead_note=? WHERE day=?",
-                            (f"the lead didn't answer by {t['lead_by'].astimezone(ET):%H:%M}; the portfolio stays in cash",
+        lead_by = from_iso(row["lead_by_at"]) or t["lead_by"]
+        if row["lead_status"] == "sent" and now > lead_by:
+            self.db.execute("UPDATE sector_days SET lead_status='late', lead_note=? WHERE day=? AND lead_status='sent'",
+                            (f"the lead didn't answer by {lead_by.astimezone(ET):%H:%M}; the portfolio stays in cash",
                              day))
             self._record_decision_quotes(now, day)
             self._note("warning", "sector lead: no decision in time", "the portfolio holds cash today", None, True)
@@ -402,11 +453,10 @@ class SectorDesk:
         except DataUnavailable as exc:
             snaps = {}
             log.warning("sector desk: no quotes at the open: %s", exc)
-        quotes = {sym: _quote_row(sym, snaps.get(sym)) for sym in ALL_SYMBOLS}
-        self._fills = None              # decided afresh each day (a separate paper account may have been added)
-        fills = self._fills_for_day()
-        self.db.execute("UPDATE sector_days SET lead_quotes=?, fills_kind=?, fills_label=? WHERE day=?",
-                        (json.dumps(quotes), fills.kind, fills.label, day))
+        quotes = {sym: _quote_row(sym, snaps.get(sym), now, s.risk.max_data_age_seconds) for sym in ALL_SYMBOLS}
+        fills = self._default_fills()   # decided once, at the open; every position keeps it until it is sold
+        self.db.execute("UPDATE sector_days SET lead_quotes=?, fills_kind=?, fills_label=?, fills_account=? WHERE day=?",
+                        (json.dumps(quotes), fills.kind, fills.label, _account(fills), day))
         if not noms:
             self.db.execute("UPDATE sector_days SET lead_status='no_nominations', decided_at=?, status='decided', "
                             "lead_note=?, decision_json=? WHERE day=?",
@@ -426,22 +476,78 @@ class SectorDesk:
         agent = sec.lead_agent or s.starnet.agent
         body = prompts.lead_body(agent, lim["max_names"], user)
         rid = self._create_request(day, "lead", LEAD_SESSION_ID, agent, body, now)
-        self.db.execute("UPDATE sector_days SET lead_status='sent', status='deciding' WHERE day=?", (day,))
+        self.db.execute("UPDATE sector_days SET lead_status='sent', status='deciding', lead_by_at=? WHERE day=?",
+                        (to_iso(t["lead_by"]), day))
         self._submit(rid)
         self._note("info", "sector lead is deciding", f"nominations: {', '.join(b['symbol'] for b in noms)}", None, False)
 
-    def _fills_for_day(self):
-        if self._fills is None:
-            self._fills = self.fills_factory()
-        return self._fills
+    # ================================================================== how orders are filled
+    def _remember(self, f) -> None:
+        self._fills_by[(f.kind, _account(f))] = f
+
+    def _default_fills(self):
+        """How today's NEW positions are filled. A separate paper account may have been added or removed since
+        yesterday, so this is asked once a day, at the open."""
+        f = self.fills_factory()
+        self._remember(f)
+        return f
+
+    def _fills_for(self, kind: Optional[str], account: Optional[str], now: Optional[datetime] = None):
+        """The fill method AND account a position was opened with, never another one. None while that one isn't
+        available (the separate paper account's keys were removed or replaced, or it doesn't answer): the position
+        then waits, instead of being sold on a different account or at a simulated price."""
+        kind = kind or "simulated"
+        if kind == "simulated":
+            for (k, _a), f in self._fills_by.items():
+                if k == "simulated":
+                    return f
+            f = QuoteFills(self.now)
+            self._remember(f)
+            return f
+        account = account or ""          # "" only for positions written by 1.4.0, which didn't record the account
+        for (k, a), f in self._fills_by.items():
+            if k == kind and (a == account or not account):
+                return f
+        now = now or self.now()
+        last = self._fills_tried.get((kind, account))
+        if last is not None and (now - last).total_seconds() < self.FILLS_RETRY_SECONDS:
+            return None
+        self._fills_tried[(kind, account)] = now
+        try:
+            f = self.fills_factory()
+        except Exception as exc:
+            log.warning("sector desk: fill method unavailable: %s", exc)
+            return None
+        self._remember(f)
+        if f.kind == kind and (_account(f) == account or not account):
+            return f
+        return None
+
+    def _position_fills(self, now: datetime, p: dict):
+        f = self._fills_for(p["fills_kind"], p["fills_account"], now)
+        if f is None:
+            where = (f"the Alpaca paper account {p['fills_account']}" if p["fills_account"]
+                     else "its separate Alpaca paper account")
+            note = (f"waiting: this position was opened on {where}, which isn't available right now (keys removed or "
+                    "replaced, or the account didn't answer). It is only ever traded there.")
+            if (p["note"] or "") != note:
+                self.db.update("sector_positions", p["id"], note=note)
+            if p["id"] not in self._waiting_warned:
+                self._waiting_warned.add(p["id"])
+                self._note("warning", f"sector desk: {p['symbol']} is waiting for its paper account", note,
+                           p["symbol"], True)
+        return f
 
     # ================================================================== portfolio
     def equity(self) -> float:
         start = self.settings().sectors.starting_capital
-        return start + float(self.db.scalar("SELECT SUM(realized_pnl) FROM sector_positions WHERE status='closed'", (), 0.0))
+        # realized_pnl is also kept for a position that is partly sold, so cash and equity see the sold part
+        return start + float(self.db.scalar("SELECT SUM(realized_pnl) FROM sector_positions "
+                                            "WHERE realized_pnl IS NOT NULL", (), 0.0))
 
     def cash(self) -> float:
-        held = float(self.db.scalar("SELECT SUM(COALESCE(qty,0)*COALESCE(entry_price,0)) FROM sector_positions "
+        held = float(self.db.scalar("SELECT SUM((COALESCE(qty,0)-COALESCE(exit_qty,0))*COALESCE(entry_price,0)) "
+                                    "FROM sector_positions "
                                     "WHERE status IN ('open','pending_exit')", (), 0.0))
         reserved = float(self.db.scalar("SELECT SUM(planned_dollars) FROM sector_positions WHERE status='pending_entry'",
                                         (), 0.0))
@@ -464,13 +570,19 @@ class SectorDesk:
                 snaps = self.data.get_snapshots(ALL_SYMBOLS)
             except DataUnavailable:
                 return
-        q = {sym: _quote_row(sym, snaps.get(sym)) for sym in ALL_SYMBOLS}
+        q = {sym: _quote_row(sym, snaps.get(sym), now, self.settings().risk.max_data_age_seconds) for sym in ALL_SYMBOLS}
         self.db.execute("UPDATE sector_days SET decision_quotes=?, decision_quotes_at=? WHERE day=?",
                         (json.dumps(q), to_iso(now), day))
 
     def _execute(self, now: datetime, day: str, t: dict, s: AppSettings) -> None:
         """Runs once the lead's answer is back. The fresh quotes fetched HERE are the decision-time prices."""
         row = self.db.query_one("SELECT * FROM sector_days WHERE day=?", (day,))
+        lead_by = from_iso(row["lead_by_at"]) or t["lead_by"]
+        decided = from_iso(row["decided_at"])
+        if row["lead_status"] == "answered" and (decided is None or decided > lead_by):
+            # an answer recorded after the deadline (e.g. by 1.4.0) is never traded
+            self._lead_too_late(day, decided or now, lead_by)
+            return
         dec = json.loads(row["decision_json"] or "{}")
         self.db.execute("UPDATE sector_days SET lead_status='executing' WHERE day=?", (day,))
         try:
@@ -480,7 +592,7 @@ class SectorDesk:
         if snaps is not None:
             self._record_decision_quotes(now, day, snaps)
         lim = self.limits(s)
-        fills = self._fills_for_day()
+        kind, account = row["fills_kind"] or "simulated", row["fills_account"]
         chosen = {b["symbol"] for b in dec.get("buys", [])}
         passed = {p["symbol"]: p["reason"] for p in dec.get("passed", [])}
         for b in self.nominations(day):
@@ -512,7 +624,7 @@ class SectorDesk:
             cash_left -= max(0.0, dollars) if status == "pending_entry" else 0.0
             tag = day.replace("-", "")
             self.db.insert("sector_positions", day=day, desk=(desk_of(sym) or DESKS[0]).id, symbol=sym, status=status,
-                           fills_kind=fills.kind, planned_dollars=round(dollars, 2),
+                           fills_kind=kind, fills_account=account, planned_dollars=round(dollars, 2),
                            max_entry_price=(brief or {}).get("max_entry_price"), stop_pct=stop, target_pct=target,
                            lead_reason=buy.get("reason"), entry_client_id=f"sp-sector-{tag}-{sym}-in",
                            size_note=note, note=note if status == "not_filled" else "")
@@ -524,8 +636,7 @@ class SectorDesk:
         self._note("info", f"sector lead decided: {buys}", dec.get("summary") or "", None, True)
 
     def _try_entry(self, now: datetime, p: dict, t: dict, s: AppSettings, snaps: Optional[dict] = None) -> None:
-        fills = self._fills_for_day()
-        if fills.real and p["entry_order_id"]:
+        if p["entry_order_id"] and p["fills_kind"] != "simulated":
             self._poll_real_entry(now, p, t)
             return
         if now > t["entry_by"] or now >= t["flatten"]:
@@ -541,14 +652,18 @@ class SectorDesk:
             except DataUnavailable as exc:
                 self.db.update("sector_positions", p["id"], note=f"no quote: {exc}"[:300])
                 return
+        fills = self._position_fills(now, p)
+        if fills is None:
+            self._last_entry_try[p["id"]] = now
+            return
         snap = snaps.get(p["symbol"])
         q = snap.quote if snap is not None else None
         attempts = int(p["entry_attempts"] or 0) + 1
         self._last_entry_try[p["id"]] = now
         r = s.risk
-        why = ""
-        if q is None or q.ask <= 0 or q.bid <= 0:
-            why = "no live bid/ask"
+        why = quote_problem(q, now, r.max_data_age_seconds)   # never fill at an old or one-sided quote
+        if why:
+            pass
         elif p["max_entry_price"] and q.ask > p["max_entry_price"] + EPS:
             why = f"ask ${q.ask:.2f} is above the agent's highest price ${p['max_entry_price']:.2f}"
         elif q.spread_bps > r.max_spread_bps:
@@ -563,9 +678,9 @@ class SectorDesk:
         self.db.update("sector_positions", p["id"], entry_attempts=attempts, entry_bid=q.bid, entry_ask=q.ask,
                        entry_quote_time=to_iso(q.timestamp))
         res = fills.buy(p["entry_client_id"], p["symbol"], qty, limit, q)
-        self._apply_entry(now, p, res, q)
+        self._apply_entry(now, p, res, q, fills.label)
 
-    def _apply_entry(self, now: datetime, p: dict, res: FillResult, q: Optional[Quote]) -> None:
+    def _apply_entry(self, now: datetime, p: dict, res: FillResult, q: Optional[Quote], label: str = "") -> None:
         if res.status == "pending":
             self.db.update("sector_positions", p["id"], entry_order_id=res.order_id or p["entry_order_id"],
                            note=f"order sent ({res.note})")
@@ -584,11 +699,13 @@ class SectorDesk:
                        stop_price=stop_px, target_price=tgt_px, fees=fees, spread_cost=spread,
                        note=res.note)
         self._note("success", f"sector desk bought {p['symbol']}",
-                   f"{res.qty:.4f} sh at ${res.price:.2f} ({self._fills_for_day().label}) · stop ${stop_px:.2f} · "
+                   f"{res.qty:.4f} sh at ${res.price:.2f} ({label or p['fills_kind']}) · stop ${stop_px:.2f} · "
                    f"target ${tgt_px:.2f}", p["symbol"], True)
 
     def _poll_real_entry(self, now: datetime, p: dict, t: dict) -> None:
-        fills = self._fills_for_day()
+        fills = self._position_fills(now, p)
+        if fills is None:
+            return
         res = fills.poll(p["entry_client_id"])
         if res.status == "pending":
             since = self._real_pending_since.setdefault(p["entry_client_id"], now)
@@ -599,7 +716,8 @@ class SectorDesk:
                     log.warning("cancel failed: %s", exc)
             return
         if res.status == "filled":
-            self._apply_entry(now, p, res, Quote(p["entry_bid"] or res.price, p["entry_ask"] or res.price, 0, 0, now))
+            self._apply_entry(now, p, res, Quote(p["entry_bid"] or res.price, p["entry_ask"] or res.price, 0, 0, now),
+                              fills.label)
         else:
             self.db.update("sector_positions", p["id"], status="not_filled", note=f"order {res.note}")
 
@@ -608,13 +726,12 @@ class SectorDesk:
                              "('pending_entry','open','pending_exit')", (day,))
         if not rows:
             if now >= t["flatten"]:
-                self._record_exit_quotes(now, day)
+                self._record_exit_quotes(now, day, t)
             return
-        fills = self._fills_for_day()
         for p in rows:
             if p["status"] == "pending_entry":
                 last = self._last_entry_try.get(p["id"])
-                if fills.real and p["entry_order_id"]:
+                if p["entry_order_id"] and p["fills_kind"] != "simulated":
                     self._poll_real_entry(now, p, t)
                 elif last is None or (now - last).total_seconds() >= self.ENTRY_RETRY_SECONDS:
                     self._try_entry(now, p, t, s)
@@ -623,7 +740,7 @@ class SectorDesk:
         held = [p for p in rows if p["status"] == "open"]
         if not held:
             if now >= t["flatten"]:
-                self._record_exit_quotes(now, day)
+                self._record_exit_quotes(now, day, t)
             return
         flatten = now >= t["flatten"]
         if not flatten and self._last_quotes_at and (now - self._last_quotes_at).total_seconds() < self.QUOTE_SECONDS:
@@ -635,36 +752,50 @@ class SectorDesk:
             log.warning("sector desk: quotes unavailable: %s", exc)
             return
         if flatten:
-            self._record_exit_quotes(now, day, snaps)
+            self._record_exit_quotes(now, day, t, snaps)
+        max_age = s.risk.max_data_age_seconds
         unreal = 0.0
         for p in held:
             snap = snaps.get(p["symbol"])
-            if snap is not None and snap.quote is not None:
-                unreal += (snap.quote.bid - p["entry_price"]) * p["qty"]
-        realized = float(self.db.scalar("SELECT SUM(realized_pnl) FROM sector_positions WHERE day=? AND status='closed'",
-                                        (day,), 0.0))
+            if snap is not None and not quote_problem(snap.quote, now, max_age):
+                unreal += (snap.quote.bid - p["entry_price"]) * (p["qty"] - (p["exit_qty"] or 0))
+        realized = float(self.db.scalar("SELECT SUM(realized_pnl) FROM sector_positions WHERE day=? AND "
+                                        "realized_pnl IS NOT NULL", (day,), 0.0))
         loss_hit = realized + unreal <= -s.risk.daily_loss_limit_usd * self.equity() / s.risk.starting_capital
         late = now >= t["close"]
         for p in held:
+            fills = self._position_fills(now, p)
+            if fills is None:
+                continue
             snap = snaps.get(p["symbol"])
             q = snap.quote if snap is not None else None
-            if q is None or q.bid <= 0:
-                continue
+            stale = quote_problem(q, now, max_age)
             reason = None
             if late:
                 reason = "closed late: StockPilot wasn't running at the close-out time"
             elif flatten:
                 reason = "close-out before the end of the session"
+            elif stale:
+                continue          # stops, targets and the loss limit are judged on fresh quotes only
             elif q.bid <= p["stop_price"]:
                 reason = "stop"
             elif q.bid >= p["target_price"]:
                 reason = "target"
             elif loss_hit:
                 reason = "daily loss limit"
-            if reason:
-                self._exit(now, p, q, reason)
+            if not reason:
+                continue
+            if stale:
+                if not fills.real:
+                    # a simulated sale is priced at the quote, so it waits for a fresh one (checked every step)
+                    self.db.update("sector_positions", p["id"], note=f"close-out waiting: {stale}")
+                    continue
+                q = None          # a real market sale doesn't need our quote; it is recorded without one
+            self._exit(now, p, q, reason, fills)
 
-    def _record_exit_quotes(self, now: datetime, day: str, snaps: Optional[dict] = None) -> None:
+    def _record_exit_quotes(self, now: datetime, day: str, t: dict, snaps: Optional[dict] = None) -> None:
+        """The close-out prices for the comparisons. Recorded once every covered stock has a fresh quote; if that
+        never happens before the close, what there is gets recorded and the stale ones are left out of the scores."""
         if self.db.scalar("SELECT exit_quotes FROM sector_days WHERE day=?", (day,)):
             return
         if snaps is None or not all(sym in snaps for sym in ALL_SYMBOLS):
@@ -672,56 +803,95 @@ class SectorDesk:
                 snaps = self.data.get_snapshots(ALL_SYMBOLS)
             except DataUnavailable:
                 return
-        q = {sym: _quote_row(sym, snaps.get(sym)) for sym in ALL_SYMBOLS}
+        max_age = self.settings().risk.max_data_age_seconds
+        q = {sym: _quote_row(sym, snaps.get(sym), now, max_age) for sym in ALL_SYMBOLS}
+        if not all(r.get("fresh") for r in q.values()) and now < t["close"]:
+            return                # try again on the next step
         self.db.execute("UPDATE sector_days SET exit_quotes=?, exit_quotes_at=? WHERE day=?",
                         (json.dumps(q), to_iso(now), day))
 
-    def _exit(self, now: datetime, p: dict, q: Quote, reason: str) -> None:
-        fills = self._fills_for_day()
-        cid = p["exit_client_id"] or p["entry_client_id"][:-3] + "-out"
-        self.db.update("sector_positions", p["id"], status="pending_exit", exit_client_id=cid, exit_reason=reason,
-                       exit_bid=q.bid, exit_ask=q.ask)
-        res = fills.sell(cid, p["symbol"], p["qty"], q)
-        self._apply_exit(now, dict(p, exit_client_id=cid, exit_reason=reason, exit_bid=q.bid, exit_ask=q.ask), res, q)
+    def _exit(self, now: datetime, p: dict, q: Optional[Quote], reason: str, fills) -> None:
+        """Sell what is still held. Each attempt gets its own client order id (…-out, …-out2, …), so a sale that was
+        canceled or only partly filled is never mistaken for the new one."""
+        remaining = round(p["qty"] - (p["exit_qty"] or 0), 9)
+        n = int(p["exit_attempts"] or 0) + 1
+        base = p["entry_client_id"][:-3] + "-out"
+        cid = base if n == 1 else f"{base}{n}"
+        upd = dict(status="pending_exit", exit_client_id=cid, exit_attempts=n, exit_reason=reason,
+                   exit_bid=q.bid if q else None, exit_ask=q.ask if q else None,
+                   exit_quote_time=to_iso(q.timestamp) if q else None)
+        self.db.update("sector_positions", p["id"], **upd)
+        res = fills.sell(cid, p["symbol"], remaining, q)
+        self._apply_exit(now, dict(p, **upd), res, q)
 
     def _apply_exit(self, now: datetime, p: dict, res: FillResult, q: Optional[Quote]) -> None:
         if res.status == "pending":
             self.db.update("sector_positions", p["id"], exit_order_id=res.order_id or None)
+            self._real_pending_since.setdefault(p["exit_client_id"], now)
             return
-        if res.status != "filled":
-            self.db.update("sector_positions", p["id"], status="open", note=f"sale not filled: {res.note}")
+        if res.status != "filled" or res.qty <= 0:
+            # nothing sold: back to open; the next attempt uses a NEW client order id
+            self.db.update("sector_positions", p["id"], status="open", exit_client_id=None,
+                           note=f"sale not filled: {res.note}; will retry")
             return
+        held = p["qty"] - (p["exit_qty"] or 0)
+        sold = min(res.qty, held)
         mid = q.mid if q is not None else res.price
-        proceeds = res.price * res.qty
-        fees = (p["fees"] or 0.0) + self.costs.sell_fees(proceeds, res.qty)
-        spread = (p["spread_cost"] or 0.0) + max(0.0, mid - res.price) * res.qty
-        pnl = (res.price - p["entry_price"]) * res.qty - fees
-        self.db.update("sector_positions", p["id"], status="closed", exit_price=res.price,
-                       exit_time=to_iso(res.time or now), exit_order_id=res.order_id or None, fees=fees,
-                       spread_cost=spread, realized_pnl=pnl)
+        exit_qty = (p["exit_qty"] or 0) + sold
+        exit_value = (p["exit_value"] or 0) + res.price * sold
+        fees = (p["fees"] or 0.0) + self.costs.sell_fees(res.price * sold, sold)
+        spread = (p["spread_cost"] or 0.0) + max(0.0, mid - res.price) * sold
+        pnl = exit_value - p["entry_price"] * exit_qty - fees      # realized so far (all of it once fully sold)
+        done = exit_qty >= p["qty"] - 1e-6
+        avg = exit_value / exit_qty
+        self.db.update("sector_positions", p["id"], status="closed" if done else "open", exit_qty=exit_qty,
+                       exit_value=exit_value, exit_price=avg, exit_time=to_iso(res.time or now),
+                       exit_order_id=res.order_id or None, fees=fees, spread_cost=spread, realized_pnl=pnl,
+                       exit_client_id=p["exit_client_id"] if done else None,
+                       note=res.note if done else f"partly sold: {exit_qty:.6f} of {p['qty']:.6f} sh "
+                                                  f"({res.note}); selling the rest")
+        if not done:
+            self._note("warning", f"sector desk: {p['symbol']} only partly sold",
+                       f"{sold:.4f} sh at ${res.price:.2f}; {p['qty'] - exit_qty:.4f} sh still held, selling the rest",
+                       p["symbol"], True)
+            return
         sign = "+" if pnl >= 0 else "−"
         self._note("success" if pnl >= 0 else "warning", f"sector desk sold {p['symbol']} · {sign}${abs(pnl):.2f}",
-                   f"{p['exit_reason']} · ${p['entry_price']:.2f} → ${res.price:.2f}", p["symbol"], True)
+                   f"{p['exit_reason']} · ${p['entry_price']:.2f} → ${avg:.2f}", p["symbol"], True)
 
     def _poll_real_exit(self, now: datetime, p: dict) -> None:
-        res = self._fills_for_day().poll(p["exit_client_id"])
-        if res.status == "filled":
-            self._apply_exit(now, p, res, Quote(p["exit_bid"] or res.price, p["exit_ask"] or res.price, 0, 0, now))
-        elif res.status in ("canceled", "rejected"):
-            self.db.update("sector_positions", p["id"], status="open", exit_client_id=None,
-                           note=f"sale {res.note}; will retry")
+        fills = self._position_fills(now, p)
+        if fills is None:
+            return
+        cid = p["exit_client_id"]
+        res = fills.poll(cid)
+        if res.status == "pending":
+            since = self._real_pending_since.setdefault(cid, now)
+            if (now - since).total_seconds() > self.REAL_ORDER_TIMEOUT_S:
+                try:
+                    fills.cancel(cid)      # the next poll sees what filled; the rest is sold under a new id
+                except Exception as exc:
+                    log.warning("cancel failed: %s", exc)
+            return
+        self._real_pending_since.pop(cid, None)
+        q = Quote(p["exit_bid"], p["exit_ask"], 0, 0, now) if p["exit_bid"] and p["exit_ask"] else None
+        self._apply_exit(now, p, res, q)
 
     # ================================================================== the day's result
     def _finalize(self, now: datetime, day: str, t: dict, s: AppSettings) -> None:
         row = self.db.query_one("SELECT * FROM sector_days WHERE day=?", (day,))
         if not row["exit_quotes"] and row["decision_quotes"]:
-            self._record_exit_quotes(now, day)
+            self._record_exit_quotes(now, day, t)
             row = self.db.query_one("SELECT * FROM sector_days WHERE day=?", (day,))
         dq = json.loads(row["decision_quotes"] or "{}")
         xq = json.loads(row["exit_quotes"] or "{}")
 
         def leg(sym: str) -> Optional[tuple[float, float]]:
-            a, b = (dq.get(sym) or {}).get("ask"), (xq.get(sym) or {}).get("bid")
+            # only fresh quotes at both ends count; a stale one leaves this stock out of the scores
+            d, x = dq.get(sym), xq.get(sym)
+            if not (_usable(d) and _usable(x)):
+                return None
+            a, b = d.get("ask"), x.get("bid")
             return (a, b) if a and b else None
 
         baskets: dict[str, Optional[float]] = {}
@@ -741,7 +911,7 @@ class SectorDesk:
             self.db.update("sector_briefs", b["id"], **f)
         pos = self.db.query("SELECT * FROM sector_positions WHERE day=?", (day,))
         closed = [p for p in pos if p["status"] == "closed"]
-        gross = sum((p["exit_price"] - p["entry_price"]) * p["qty"] for p in closed)
+        gross = sum((p["exit_value"] or p["exit_price"] * p["qty"]) - p["entry_price"] * p["qty"] for p in closed)
         fees = sum(p["fees"] or 0 for p in closed)
         spread = sum(p["spread_cost"] or 0 for p in closed)
         trading = sum(p["realized_pnl"] or 0 for p in closed)
@@ -780,6 +950,8 @@ class SectorDesk:
             "baseline_usd": base_usd if base_ok else None, "baseline_label": base_label, "baskets": baskets,
             "deployed_usd": deployed_usd if closed else 0.0, "baseline_dollars": deployed_usd,
             "scanner": scanner, "positions": len(closed), "fills_label": row["fills_label"],
+            "fills_account": row["fills_account"],
+            "stale_quotes": sorted(sym for sym in ALL_SYMBOLS if not (_usable(dq.get(sym)) and _usable(xq.get(sym)))),
         }
         self.db.execute("UPDATE sector_days SET status='closed', finalized_at=?, result_json=? WHERE day=?",
                         (to_iso(now), json.dumps(result), day))
@@ -979,6 +1151,13 @@ class SectorDesk:
             dec = prompts.validate_lead(prompts.parse_answer(comp.content), noms, self.limits(s)["max_names"])
         except Exception as exc:
             dec = {"decision": "CASH", "buys": [], "passed": [], "summary": "", "note": f"unusable answer: {exc}"[:300]}
+        self.db.execute("UPDATE sector_days SET lead_received_at=? WHERE day=?", (to_iso(received), day))
+        lead_by = from_iso(drow.get("lead_by_at"))
+        if drow.get("lead_status") == "sent" and (lead_by is None or received > lead_by):
+            # the deadline is judged by when the answer actually arrived, not by when the engine next looked
+            self.db.execute("UPDATE sector_days SET decision_json=? WHERE day=?", (json.dumps(dec), day))
+            self._lead_too_late(day, received, lead_by)
+            return
         if drow.get("lead_status") != "sent":
             # too late (or the app gave up): kept for the record, never traded
             self.db.execute("UPDATE sector_days SET decision_json=?, lead_note=COALESCE(lead_note,'') || ? WHERE day=?",
@@ -987,6 +1166,16 @@ class SectorDesk:
             return
         self.db.execute("UPDATE sector_days SET lead_status='answered', decision_json=?, decided_at=?, lead_note=? "
                         "WHERE day=? AND lead_status='sent'", (json.dumps(dec), to_iso(received), dec.get("note") or "", day))
+
+    def _lead_too_late(self, day: str, received: datetime, lead_by: Optional[datetime]) -> None:
+        by = f"the {lead_by.astimezone(ET):%H:%M:%S} deadline" if lead_by else "its deadline"
+        n = self.db.execute(
+            "UPDATE sector_days SET lead_status='late', lead_note=? WHERE day=? AND lead_status IN ('sent','answered')",
+            (f"the lead's answer arrived at {received.astimezone(ET):%H:%M:%S}, after {by}; not used, the portfolio "
+             "holds cash", day))
+        if getattr(n, "rowcount", 1):
+            self._note("warning", "sector lead: answer too late", f"it arrived after {by}; the portfolio holds cash",
+                       None, True)
 
     def _note(self, level: str, title: str, msg: str, symbol: Optional[str] = None, notify: bool = False) -> None:
         self.notes.put((level, title, msg, symbol, notify))

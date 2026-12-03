@@ -33,6 +33,7 @@ class QuoteFills:
     kind = "simulated"
     label = "simulated at quote"
     real = False
+    account = "simulated"
 
     def __init__(self, now: Callable[[], datetime]):
         self.now = now
@@ -61,9 +62,10 @@ class AlpacaPaperFills:
     label = "Alpaca paper fills"
     real = True
 
-    def __init__(self, broker, now: Callable[[], datetime]):
+    def __init__(self, broker, now: Callable[[], datetime], account: str = ""):
         self.broker = broker      # an AlpacaBroker created with paper=True and the sector agents' own keys
         self.now = now
+        self.account = account    # the paper account number; a position is only ever traded on its own account
 
     def _result(self, o) -> FillResult:
         if o is None:
@@ -93,7 +95,7 @@ class AlpacaPaperFills:
         return self._submit(OrderRequest(symbol, "buy", "limit", client_id, qty=round(qty, 6),
                                          limit_price=round(limit_price, 2)))
 
-    def sell(self, client_id: str, symbol: str, qty: float, quote: Quote) -> FillResult:
+    def sell(self, client_id: str, symbol: str, qty: float, quote: Optional[Quote]) -> FillResult:
         return self._submit(OrderRequest(symbol, "sell", "market", client_id, qty=round(qty, 9)))
 
     def poll(self, client_id: str) -> FillResult:

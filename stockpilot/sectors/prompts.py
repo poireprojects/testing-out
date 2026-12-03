@@ -227,8 +227,10 @@ def lead_user(now: datetime, noms: list[dict], limits: dict, records: dict[str, 
         q = n.get("quote") or {}
         lines += [
             f"## {n['symbol']} ({n['desk_name']}) - agent confidence {n.get('confidence') if n.get('confidence') is not None else 'n/a'}",
-            f"Live now: bid {q.get('bid', 0):.2f} / ask {q.get('ask', 0):.2f} (spread {q.get('spread_bps', 0):.0f} bps); "
-            f"previous close {n.get('prev_close') or 0:.2f}; change since close {n.get('move_now_pct') or 0:+.2f}%.",
+            (f"Live now: bid {q.get('bid') or 0:.2f} / ask {q.get('ask') or 0:.2f} (spread {q.get('spread_bps') or 0:.0f} bps); "
+             if q.get("fresh", True) and q.get("ask") else
+             f"Live quote: NOT AVAILABLE ({q.get('stale_note') or 'no quote'}); StockPilot will only buy at a fresh quote. ")
+            + f"previous close {n.get('prev_close') or 0:.2f}; change since close {n.get('move_now_pct') or 0:+.2f}%.",
             f"Agent's highest price: {n['max_entry_price']:.2f}. Agent's stop: "
             f"{(str(n['stop_loss_pct']) + '%') if n.get('stop_loss_pct') else 'not given'}.",
             f"What changed ({n.get('scope')}; affects {', '.join(n.get('affected') or []) or n['symbol']}): {n['what_changed']}",
