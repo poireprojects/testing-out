@@ -91,7 +91,8 @@ raw verdict and the reason it was downgraded) if any of these hold:
   * research cost when known, with unknown costs counted and shown;
   * the net difference against taking every original paper trade.
 * StarNet reports tokens, not dollars, so research cost stays **"unknown"** unless you enter your model's prices
-  (settings → research cost → per token), or pick "free" for a local model.
+  (settings → research cost → per token), or pick "free" for a local model. Even then it is a lower bound: StarNet
+  makes small follow-up calls after a run (memory notes) that are not in the reported tokens.
 * **If most answers arrive late, the screen says so plainly.** That means the research would have to start on the
   watchlist earlier to matter.
 
@@ -106,7 +107,7 @@ next step is to send watchlist names to StarNet before the open, rather than at 
 
 ### Simulated (fake StarNet, no agent, no model)
 
-`tests/test_starnet_newscheck.py` (24 tests) runs against `tests/starnet_fake.py`. That fake reproduces StarNet's
+`tests/test_starnet_newscheck.py` (25 tests) runs against `tests/starnet_fake.py`. That fake reproduces StarNet's
 HTTP behaviour from its source (auth, `api_disabled`, Idempotency replay, `409` interrupted) and scripts every
 answer. The tests cover:
 
@@ -123,11 +124,64 @@ answer. The tests cover:
   * nothing is sent with the feature off;
   * demo and live engines have no news check at all.
 
-The full existing suite also passes (`python -m pytest -q`: 842 passed, 8 skipped; the 8 need Alpaca paper keys).
+The full existing suite also passes (`python -m pytest -q`: 843 passed, 8 skipped; the 8 need Alpaca paper keys).
 
 ### Real round trip (real StarNet, free local model, in the build container)
 
-<!-- REAL-ROUNDTRIP -->
+This was a **real** StarNet run, but **not your setup**: it is StarNet v0.15.5 (its latest release) run from its
+own source in the cloud build container, on a **free local model** (Llama 3.2 3B Instruct, 4 CPU cores, through a
+small OpenAI-compatible server). No paid provider was used. StarNet was started with `STARNET_API_KEY` set and
+with its `/v1` runs pointed at that model (`STARNET_V1_PROVIDER=custom`, `STARNET_V1_MODEL=llama3.2-3b-local`,
+`CUSTOM_OPENAI_BASE_URL`). StockPilot found it at address `auto` and sent the request through
+`AppController.sendStarNetTest`, the code behind settings → "send test request".
+
+**First attempt (error, handled correctly).**
+* StarNet started a real agent run and sent the model a 14,499-token prompt with 44 tools.
+* The model server sent no response headers for 5 minutes, so StarNet ended the run with `502`. That was a
+  limitation of the scratch model server, which waited until the whole answer was ready before replying.
+* StockPilot recorded the request as failed, with verdict UNKNOWN. Its two retries used the same Idempotency-Key,
+  so StarNet replayed its saved error and the model received exactly **one** request: no repeat run.
+
+![first attempt: StarNet's error shown in StockPilot](starnet/real-roundtrip-first-attempt-502.png)
+
+**Second attempt (answered).** The model server was changed to reply at once and keep the stream alive.
+* NVDA test request, decided 2026-12-03 13:30:55 New York time; answered in **441 s** (StarNet run status
+  `completed`, version `v0.15.5`, 14,499 prompt and 48 answer tokens).
+* The 3B model answered without searching: `{"verdict": "SKIP", "reason": "No negative information found …",
+  "source_url": "null", "source_published_at": "null"}`.
+* StockPilot's own check recorded it as **UNKNOWN** with the note *"SKIP downgraded to UNKNOWN: no source link,
+  no publication time"*, which is exactly the case the rule is for.
+* This also found a bug, now fixed: the model's string `"null"` was shown as a clickable source link.
+  Placeholder strings now count as missing, and only http(s) addresses are shown as links. The regression test
+  uses this exact answer.
+
+![real round trip: StarNet's answer shown in StockPilot](starnet/real-roundtrip-nvda.png)
+
+What the real run shows:
+* **The plumbing works end to end:**
+  * discovery;
+  * the key;
+  * a real StarNet agent run started over `/v1`;
+  * the answer validated, stored and shown in AI Activity;
+  * no repeat runs on retries.
+* **A 3B model is far too weak for this job.** It skipped the web search and gave an unsourced, self-contradicting
+  verdict. Use a capable model in StarNet (whatever you normally use with it) and expect a few minutes per
+  answer.
+* **Speed decides whether it can matter.** 441 s is far longer than a paper entry takes to fill, so a request
+  started at the buy decision will almost always be late.
+* **Cost is higher than the reported tokens.** After a run, StarNet made two small extra model calls of its own
+  (memory and "learning" notes, 341–503 prompt tokens each). These are not included in the token usage `/v1`
+  reports back. On a paid provider the real cost per request is therefore somewhat higher than "per token" shows.
+
+What could **not** be done here: a run with your StarNet desktop install on Windows and your signed-in
+provider. That is the "Try it on your Windows laptop" section below.
+
+Simulated screenshots for comparison (scripted answers from `tests/starnet_fake.py`, **not** StarNet), plus the
+settings card:
+
+![simulated results panel](starnet/panel-SIMULATED.png)
+
+![settings card](starnet/settings-card.png)
 
 ## Try it on your Windows laptop
 

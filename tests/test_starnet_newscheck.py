@@ -12,7 +12,7 @@ from stockpilot.clock import ET
 from stockpilot.config import AppSettings, StarNetSettings
 from stockpilot.starnet.client import (StarNetClient, StarNetError, desktop_candidates, parse_listening_port,
                                        parse_startup_log)
-from stockpilot.starnet.newscheck import NewsCheck, candidate_rows, summarize, validate_answer
+from stockpilot.starnet.newscheck import NewsCheck, candidate_rows, display_rows, summarize, validate_answer
 from stockpilot.storage.db import Database, to_iso
 from tests.harness import enter, make_rig
 from tests.starnet_fake import KEY, FakeStarNet
@@ -116,6 +116,26 @@ def test_unknown_answer_and_unusable_answers(db):
 def test_host_downgrades_unsupported_verdicts_to_unknown(answer, why):
     v = validate_answer(answer, T0, 7)
     assert v["verdict"] == "UNKNOWN" and v["raw_verdict"] == "SKIP" and why in v["note"]
+
+
+def test_placeholder_strings_count_as_missing_and_are_never_shown_as_links(db):
+    # the exact answer a real small model gave through StarNet v0.15.5 (round trip of 2026-12-03)
+    real = {"verdict": "SKIP", "reason": "No negative information found in recent news and filings published before "
+            "the decision time.", "source_url": "null", "source_title": "null", "source_published_at": "null"}
+    v = validate_answer(real, T0, 7)
+    assert v["verdict"] == "UNKNOWN" and v["raw_verdict"] == "SKIP"
+    assert v["source_url"] == "" and v["source_title"] == ""
+    assert "no source link" in v["note"] and "no publication time" in v["note"]
+    fake, clock = FakeStarNet(), Clock(T0)
+    fake.answers["NUL"] = real
+    fake.answers["TXT"] = {**skip(), "source_url": "the company's 8-K"}
+    nc = nc_for(db, fake, clock)
+    for sym in ("NUL", "TXT"):
+        buy(nc, sym, trade(db, sym))
+        nc.wait_idle()
+    rows = {r["symbol"]: r for r in display_rows(db)}
+    assert rows["NUL"]["sourceUrl"] == "" and rows["NUL"]["sourceTitle"] == ""
+    assert rows["TXT"]["sourceUrl"] == "" and rows["TXT"]["verdict"] == "UNKNOWN"
 
 
 def test_request_is_narrow_and_time_bounded(db):

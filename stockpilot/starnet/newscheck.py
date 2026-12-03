@@ -190,15 +190,31 @@ def _parse_time(s: Any) -> tuple[Optional[datetime], bool]:
     return dt, True
 
 
+_PLACEHOLDERS = {"", "null", "none", "n/a", "na", "unknown", "not available", "-"}
+
+
+def _text(v: Any) -> str:
+    """A string field, with the placeholders small models write instead of JSON null treated as missing."""
+    s = v.strip() if isinstance(v, str) else ""
+    return "" if s.lower() in _PLACEHOLDERS else s
+
+
+def _link(url: Any) -> str:
+    """Only an http(s) address is shown as a clickable source."""
+    s = _text(url)
+    u = urlparse(s) if s else None
+    return s if u and u.scheme in ("http", "https") and u.netloc else ""
+
+
 def validate_answer(data: dict, decision_time: datetime, max_age_days: int) -> dict:
     """The host's own check. Returns {verdict, raw_verdict, reason, source_url, source_title, published_at, note}."""
     raw = str(data.get("verdict") or "").strip().upper()
     reason = str(data.get("reason") or "").strip()[:600]
-    url = data.get("source_url") or ""
-    title = str(data.get("source_title") or "").strip()[:300]
-    pub, precise = _parse_time(data.get("source_published_at"))
+    url = _text(data.get("source_url"))
+    title = _text(data.get("source_title"))[:300]
+    pub, precise = _parse_time(_text(data.get("source_published_at")))
     out = {"verdict": raw if raw in VERDICTS else "UNKNOWN", "raw_verdict": raw, "reason": reason,
-           "source_url": url if isinstance(url, str) else "", "source_title": title,
+           "source_url": url, "source_title": title,
            "published_at": to_iso(pub) if pub else None, "note": ""}
     if raw not in VERDICTS:
         out["note"] = f"unrecognized verdict {raw!r}"
@@ -586,7 +602,7 @@ def display_rows(db: Database, limit: int = 100) -> list[dict]:
             "decisionText": _et(r["decision_time"]), "verdict": r.get("verdict") or ("…" if r["timing"] == "waiting" else "UNKNOWN"),
             "rawVerdict": r.get("verdict_raw") or "", "reason": r.get("reason") or "",
             "note": r.get("validation_note") or r.get("error") or r.get("note") or "",
-            "sourceUrl": r.get("source_url") or "", "sourceTitle": r.get("source_title") or "",
+            "sourceUrl": _link(r.get("source_url")), "sourceTitle": _text(r.get("source_title")),
             "sourceTime": _et(r.get("source_published_at")), "responseSeconds": r.get("response_seconds") or -1,
             "timing": r["timing"], "timingText": timing, "outcome": r["outcome"],
             "pnl": float(pnl) if pnl is not None else 0.0, "hasPnl": pnl is not None,
@@ -598,7 +614,7 @@ def display_rows(db: Database, limit: int = 100) -> list[dict]:
             "id": f"t{q['id']}", "test": True, "symbol": q["symbol"], "strategy": "test request",
             "decisionText": _et(q["decision_time"]), "verdict": q["verdict"] or "…", "rawVerdict": q["verdict_raw"] or "",
             "reason": q["reason"] or "", "note": q["validation_note"] or q["error"] or "",
-            "sourceUrl": q["source_url"] or "", "sourceTitle": q["source_title"] or "",
+            "sourceUrl": _link(q["source_url"]), "sourceTitle": _text(q["source_title"]),
             "sourceTime": _et(q["source_published_at"]), "responseSeconds": q["response_seconds"] or -1,
             "timing": "test", "timingText": "test (no trade)", "outcome": "test", "pnl": 0.0, "hasPnl": False,
             "reused": False, "tokens": int(q["prompt_tokens"] or 0) + int(q["completion_tokens"] or 0),
