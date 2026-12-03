@@ -22,6 +22,9 @@ SpScroll {
     property string pendingMode: ""
     property var acks: []
     property string authMsg: ""
+    property string snMsg: ""
+    property bool snOk: false
+    property string snTestTicker: ""
     property var paperKey: null
     property var paperSecret: null
     property var liveKey: null
@@ -46,6 +49,7 @@ SpScroll {
         }
         function onAiTestFinished(ok, message) { page.aiOk = ok; page.aiMsg = message }
         function onAnthropicKeyFinished(ok, message) { page.aiOk = ok; page.keyMsg = message; if (ok) anthropicKey.text = "" }
+        function onStarnetFinished(kind, ok, message) { page.snOk = ok; page.snMsg = message; if (kind === "key" && ok) starnetKey.text = "" }
     }
     Component.onCompleted: app.refreshOllamaModels()
 
@@ -256,6 +260,72 @@ SpScroll {
             }
         }
 
+        // ================================================================ StarNet news check
+        Card {
+            Layout.fillWidth: true
+            title: "StarNet news check (shadow)"
+            icon: "ai"
+            subtitle: "when StockPilot buys in paper mode, one StarNet research agent reads the company's recent news and filings and answers KEEP, SKIP or UNKNOWN. it is recorded next to the trade on AI Activity and never changes, delays or cancels an order. off by default; never used in demo or live mode."
+            SettingRow {
+                label: "check paper buys with StarNet"
+                help: page.cfg.starnet.enabled ? (app.mode === "paper" ? "on: every distinct paper buy (one per ticker per day) becomes one StarNet agent run, which your StarNet model provider may bill."
+                                                                         : "on, but it only runs in paper mode (you are in " + app.mode + " mode).")
+                                               : "off: nothing is sent to StarNet."
+                SpSwitch { checked: page.cfg.starnet.enabled; onToggled: page.set("starnet.enabled", checked) }
+            }
+            SettingRow {
+                label: "StarNet API key"
+                help: page.creds.starnetSaved ? "saved in your secure credential store. StarNet must be started with the same value in STARNET_API_KEY."
+                                              : "StarNet's API stays off until it is started with STARNET_API_KEY set. “create key” makes one, saves it here and (on Windows) sets it for StarNet."
+                SpButton { compact: true; kind: "primary"; text: page.creds.starnetSaved ? "new key" : "create key"; onClicked: app.createStarNetKey() }
+                SpButton { compact: true; kind: "ghost"; text: "copy"; visible: page.creds.starnetSaved; onClicked: app.copyStarNetKey() }
+            }
+            SettingRow {
+                label: "or paste a key"
+                SpField { id: starnetKey; width: 260; secret: true; placeholderText: page.creds.starnetSaved ? "••••••• saved" : "at least 16 characters" }
+                SpButton { compact: true; kind: "secondary"; text: "save"; enabled: starnetKey.text.length >= 16; onClicked: app.saveStarNetKey(starnetKey.text) }
+            }
+            SettingRow {
+                label: "StarNet address"
+                help: "“auto” finds the StarNet desktop app on this computer (it picks a new port each launch). StarNet only answers on 127.0.0.1."
+                SpField { width: 260; text: page.cfg.starnet.address; onEditingFinished: page.set("starnet.address", text) }
+            }
+            SettingRow {
+                label: "agent"
+                help: "“starnet-agent” is StarNet's generic agent; or type the name of one agent on your StarNet crew."
+                SpField { width: 260; text: page.cfg.starnet.agent; onEditingFinished: page.set("starnet.agent", text) }
+            }
+            SettingRow {
+                label: "requests per day"
+                help: "a hard cap on StarNet runs per trading day. a second buy of the same ticker that day reuses the first answer for free."
+                SpNumber { value: page.cfg.starnet.max_requests_per_day; step: 1; from: 1; to: 200; onCommitted: (v) => page.set("starnet.max_requests_per_day", v) }
+            }
+            SettingRow {
+                label: "news counts if newer than"
+                help: "a KEEP or SKIP whose source is older than this (or newer than the buy) is recorded as UNKNOWN."
+                SpNumber { value: page.cfg.starnet.max_news_age_days; suffix: " days"; step: 1; from: 1; to: 90; onCommitted: (v) => page.set("starnet.max_news_age_days", v) }
+            }
+            SettingRow {
+                label: "research cost"
+                help: page.cfg.starnet.cost_mode === "unknown" ? "StarNet reports tokens, not dollars, so the cost stays “unknown” in the results unless you enter your model's prices."
+                    : page.cfg.starnet.cost_mode === "free" ? "counted as $0 (for example a local model)." : "cost = tokens × the prices below (per million tokens)."
+                Segmented { small: true; options: [{ value: "unknown", label: "unknown" }, { value: "per_token", label: "per token" }, { value: "free", label: "free" }]; current: page.cfg.starnet.cost_mode; onPicked: (v) => page.set("starnet.cost_mode", v) }
+            }
+            SettingRow {
+                visible: page.cfg.starnet.cost_mode === "per_token"
+                label: "price in / out"
+                SpNumber { value: page.cfg.starnet.input_usd_per_mtok; prefix: "$"; decimals: 2; step: 0.5; from: 0; to: 500; onCommitted: (v) => page.set("starnet.input_usd_per_mtok", v) }
+                SpNumber { value: page.cfg.starnet.output_usd_per_mtok; prefix: "$"; decimals: 2; step: 0.5; from: 0; to: 500; onCommitted: (v) => page.set("starnet.output_usd_per_mtok", v) }
+            }
+            RowLayout {
+                spacing: 10
+                SpButton { compact: true; kind: "secondary"; iconName: "refresh"; text: "check connection (free)"; onClicked: { page.snMsg = "checking…"; app.checkStarNet() } }
+                SpField { id: snTicker; width: 110; placeholderText: "ticker"; text: "" }
+                SpButton { compact: true; kind: "ghost"; text: "send test request"; enabled: snTicker.text.trim().length > 0; onClicked: { page.snTestTicker = snTicker.text.trim().toUpperCase(); snTestDialog.open() } }
+            }
+            Txt { visible: page.snMsg !== ""; text: page.snMsg; color: page.snMsg === "checking…" || page.snMsg.indexOf("asking") === 0 ? Theme.textDim : page.snOk ? Theme.lime : Theme.coral; font.pixelSize: 13; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+        }
+
         // ================================================================ safety
         Card {
             Layout.fillWidth: true
@@ -428,6 +498,18 @@ SpScroll {
                 text: "“save diagnostics file” puts a .zip on your desktop with the logs and a status summary — useful if something goes wrong. API keys are never included."
                 color: Theme.textMuted; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true
             }
+        }
+    }
+
+    SpDialog {
+        id: snTestDialog
+        title: "send one real research request?"
+        message: "StockPilot will ask your StarNet agent to research " + page.snTestTicker + " now. StarNet runs it on your model provider, which may charge for it. no trade is involved, and the answer is shown on AI Activity as a test."
+        RowLayout {
+            Layout.fillWidth: true
+            SpButton { text: "cancel"; kind: "ghost"; onClicked: snTestDialog.close() }
+            Item { Layout.fillWidth: true }
+            SpButton { text: "send"; kind: "primary"; onClicked: { snTestDialog.close(); page.snMsg = "asking StarNet about " + page.snTestTicker + "… (an agent run can take a few minutes)"; page.snOk = true; app.sendStarNetTest(page.snTestTicker) } }
         }
     }
 

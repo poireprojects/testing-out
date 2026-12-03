@@ -93,6 +93,8 @@ class AppController(QObject):
     anthropicKeyFinished = Signal(bool, str)
     setupChanged = Signal()
     setupRequested = Signal()
+    newsCheckChanged = Signal()
+    starnetFinished = Signal(str, bool, str)
 
     def __init__(self, settings: AppSettings, notifier: Optional[Callable[[str, str, str], None]] = None,
                  start_engine: bool = True):
@@ -113,6 +115,7 @@ class AppController(QObject):
         self._chart: dict = {"symbol": "", "bars": [], "markers": []}
         self._selected = ""
         self._ollama_models: list[str] = []
+        self._news: dict = {"summary": {}, "rows": []}
         self._pending_ui: list[Callable[[], None]] = []
         self._pending_lock = threading.Lock()
         self._not_configured: Optional[str] = None
@@ -297,6 +300,9 @@ class AppController(QObject):
                 "limitPrice": o["limit_price"] or 0.0, "stopPrice": o["stop_price"] or 0.0,
                 "rejectReason": (explain_rejection(o["reject_reason"]) + " — " + o["reject_reason"][:160])
                 if o["reject_reason"] else ""} for o in orows])
+            from ..starnet.newscheck import display_rows, summarize
+            self._news = plain({"summary": summarize(db), "rows": display_rows(db)})
+            self.newsCheckChanged.emit()
             perf = performance_report(db, self._settings)
             self._trades.set_items(plain(perf["trades"]))
             self._performance = plain(perf)
@@ -365,8 +371,12 @@ class AppController(QObject):
         ok, store = credentials.secure_backend_available()
         return {"paperSaved": credentials.load_alpaca_keys("paper") is not None,
                 "liveSaved": credentials.load_alpaca_keys("live") is not None,
-                "anthropicSaved": bool(credentials.load_anthropic_key()), "secureStore": ok, "storeName": store}
+                "anthropicSaved": bool(credentials.load_anthropic_key()), "secureStore": ok, "storeName": store,
+                "starnetSaved": bool(credentials.load_starnet_key())}
     credentialsInfo = Property("QVariantMap", _g_creds, notify=credentialsChanged)
+
+    def _g_news(self): return self._news
+    newsCheck = Property("QVariantMap", _g_news, notify=newsCheckChanged)
 
     def _g_live(self):
         ok, msg = live_authorization_status(self._settings)
@@ -585,6 +595,108 @@ class AppController(QObject):
                 if self.engine:
                     self.engine.command("check_ai")
         self._run_bg(lambda: build_provider(s).health(), done)
+
+    # ================================================================ slots: StarNet news check
+    @Slot(str)
+    def saveStarNetKey(self, key: str) -> None:
+        try:
+            credentials.save_starnet_key(key)
+        except Exception as exc:
+            self.starnetFinished.emit("key", False, str(exc))
+            return
+        self.credentialsChanged.emit()
+        self.starnetFinished.emit("key", True, "saved securely. it must be the same value as STARNET_API_KEY for StarNet.")
+
+    @Slot(result=str)
+    def createStarNetKey(self) -> str:
+        """Generate a strong key, save it in the credential store and, on Windows, set it as the user environment
+        variable StarNet reads at start-up (STARNET_API_KEY). Returns the key so it can be copied."""
+        import secrets
+        import subprocess
+        import sys
+        key = secrets.token_hex(32)
+        credentials.save_starnet_key(key)
+        self.credentialsChanged.emit()
+        if sys.platform == "win32":
+            r = subprocess.run(["setx", "STARNET_API_KEY", key], capture_output=True, text=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if r.returncode == 0:
+                self.starnetFinished.emit("key", True, "key created and set for StarNet. quit StarNet from its tray "
+                                                       "icon and open it again so it reads the key, then press check.")
+            else:
+                self.starnetFinished.emit("key", False, "key saved here, but setting it for StarNet failed: "
+                                          + (r.stderr or r.stdout).strip()[:200])
+        else:
+            self.starnetFinished.emit("key", True, "key created. start StarNet with STARNET_API_KEY set to the "
+                                                   "copied key (copy it below).")
+        return key
+
+    @Slot()
+    def copyStarNetKey(self) -> None:
+        from PySide6.QtGui import QGuiApplication
+        key = credentials.load_starnet_key() or ""
+        cb = QGuiApplication.clipboard()
+        if cb is not None and key:
+            cb.setText(key)
+            self.toast.emit("info", "copied", "StarNet key copied to the clipboard")
+
+    @Slot()
+    def deleteStarNetKey(self) -> None:
+        credentials.delete_starnet_key()
+        self.credentialsChanged.emit()
+
+    @Slot()
+    def checkStarNet(self) -> None:
+        """Free: finds StarNet, checks the key and lists its agents. No model call, no cost."""
+        from ..starnet.client import StarNetClient, StarNetError
+        s = self._settings.starnet
+
+        def work():
+            try:
+                info = StarNetClient(s.address, credentials.load_starnet_key() or "").check()
+            except StarNetError as exc:
+                return False, str(exc)
+            agents = ", ".join(a for a in info["agents"][:6] if a)
+            ok_agent = s.agent in info["agents"] or s.agent == "starnet-agent"
+            msg = (f"connected to StarNet {info['version']} at {info['baseUrl']} ({info['source']}). "
+                   f"agents: {agents or 'starnet-agent'}.")
+            if not ok_agent:
+                return False, msg + f" no agent named '{s.agent}' on StarNet's roster."
+            return True, msg
+
+        self._run_bg(work, lambda res: self.starnetFinished.emit(
+            "check", not isinstance(res, Exception) and res[0], str(res) if isinstance(res, Exception) else res[1]))
+
+    @Slot(str)
+    def sendStarNetTest(self, symbol: str) -> None:
+        """One REAL research request through StarNet for a ticker you type (your StarNet model provider may charge
+        for it). Stored as a test: shown on AI Activity, never counted in the comparison."""
+        from ..starnet.newscheck import NewsCheck
+        sym = (symbol or "").strip().upper()
+        if not sym.isalnum() or len(sym) > 6:
+            self.starnetFinished.emit("test", False, "type a ticker like AAPL")
+            return
+        eng = self.engine
+        news = eng.news if eng is not None and getattr(eng, "news", None) is not None else None
+        db = self._db() or Database(":memory:", "test")
+        settings = self._settings
+
+        def work():
+            nc = news or NewsCheck(db, lambda: settings.starnet, lambda: datetime.now(timezone.utc),
+                                   api_key=credentials.load_starnet_key)
+            return nc.run_test(sym, datetime.now(timezone.utc))
+
+        def done(res):
+            if isinstance(res, Exception):
+                self.starnetFinished.emit("test", False, str(res))
+                return
+            ok = res.get("status") == "answered"
+            text = (f"{sym}: {res.get('verdict')} in {res.get('response_seconds') or 0:.0f}s — "
+                    f"{res.get('reason') or res.get('validation_note') or ''}" if ok else
+                    f"{sym}: no answer — {res.get('error') or ''}")
+            self.starnetFinished.emit("test", ok, text[:400])
+            self._refresh_history()
+        self._run_bg(work, done)
 
     @Slot()
     def refreshOllamaModels(self) -> None:

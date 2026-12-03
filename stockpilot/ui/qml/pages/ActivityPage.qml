@@ -14,6 +14,10 @@ Item {
     readonly property var comparison: st.lastComparison || null
     readonly property var calib: (app.performance && app.performance.calibration) || ({})
     property string filter: "all"
+    property string feed: "ai"
+    readonly property var news: app.newsCheck || ({})
+    readonly property var ns: news.summary || ({})
+    readonly property var sn: st.starnet || ({})
 
     ColumnLayout {
         anchors.fill: parent
@@ -257,21 +261,37 @@ Item {
                     anchors.margins: 20
                     spacing: 12
                     RowLayout {
-                        Txt { text: "ai decisions"; font.family: Theme.display; font.pixelSize: 15; font.weight: Font.Medium }
-                        InfoTip { term: "confidence" }
+                        Layout.fillWidth: true
+                        Segmented {
+                            small: true
+                            options: [{ value: "ai", label: "ai decisions" }, { value: "starnet", label: "starnet news check" }]
+                            current: page.feed
+                            onPicked: (v) => page.feed = v
+                        }
+                        InfoTip { term: "confidence"; visible: page.feed === "ai" }
                         Item { Layout.fillWidth: true }
-                        Txt { text: app.decisionsModel.count + " recent"; color: Theme.textMuted; font.pixelSize: 12 }
+                        Txt { visible: page.feed === "ai"; text: app.decisionsModel.count + " recent"; color: Theme.textMuted; font.pixelSize: 12 }
+                        Pill { visible: page.feed === "starnet"; text: page.sn.enabled ? ((page.sn.pending || []).length ? "ASKING: " + page.sn.pending.join(", ") : "SHADOW · ON") : "OFF"; kind: page.sn.enabled ? "info" : "neutral" }
+                    }
+                    StarNetPanel {
+                        visible: page.feed === "starnet"
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        summary: page.ns
+                        rows: page.news.rows || []
+                        status: page.sn
                     }
                     Txt {
                         // confidence numbers are shown only next to what they've actually been worth
                         Layout.fillWidth: true
-                        visible: app.decisionsModel.count > 0
+                        visible: page.feed === "ai" && app.decisionsModel.count > 0
                         text: "does confidence mean anything? " + (page.calib.text || "not measured yet.")
                         color: page.calib.verdict === "informative" ? Theme.textDim : Theme.amber
                         font.pixelSize: 11; wrapMode: Text.WordWrap; elide: Text.ElideNone
                     }
                     ListView {
                         id: dlist
+                        visible: page.feed === "ai"
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         clip: true
@@ -327,7 +347,7 @@ Item {
                 }
                 EmptyState {
                     anchors.centerIn: parent
-                    visible: app.decisionsModel.count === 0
+                    visible: page.feed === "ai" && app.decisionsModel.count === 0
                     icon: "ai"
                     title: "the ai hasn't said anything yet"
                     message: st.ai && st.ai.decisionMode === "rules" ? "you're in rules-only mode, so the AI isn't consulted." : "it only speaks up when a strategy finds a setup worth a second look."

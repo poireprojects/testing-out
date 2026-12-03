@@ -100,6 +100,21 @@ class QuantSettings(BaseModel):
     min_win_probability: float = Field(0.5, ge=0, le=1)
 
 
+class StarNetSettings(BaseModel):
+    """Shadow-only news check by a StarNet research agent (stockpilot/starnet). Paper mode only. It records a
+    KEEP / SKIP / UNKNOWN answer next to each paper buy and never changes an order."""
+    enabled: bool = False
+    address: str = "auto"            # "auto" = find the StarNet desktop app on this computer; or http://127.0.0.1:PORT
+    agent: str = "starnet-agent"     # StarNet's generic agent, or the name of one agent on your StarNet roster
+    max_requests_per_day: int = Field(10, ge=1, le=200)
+    timeout_seconds: int = Field(600, ge=30, le=3600)
+    max_news_age_days: int = Field(7, ge=1, le=90)
+    # StarNet reports tokens, not dollars. "unknown" keeps the cost visible as unknown.
+    cost_mode: Literal["unknown", "per_token", "free"] = "unknown"
+    input_usd_per_mtok: float = Field(0.0, ge=0)
+    output_usd_per_mtok: float = Field(0.0, ge=0)
+
+
 def effective_decision_mode(mode: str, broker_mode: str) -> str:
     """A language model gets no trade authority with real money until it has shown measurable value."""
     return "rules" if broker_mode == "live" else mode
@@ -165,6 +180,7 @@ class AppSettings(BaseModel):
     schema_version: int = 3
     risk: RiskSettings = Field(default_factory=RiskSettings)
     quant: QuantSettings = Field(default_factory=QuantSettings)
+    starnet: StarNetSettings = Field(default_factory=StarNetSettings)
     compounding: CompoundingSettings = Field(default_factory=CompoundingSettings)
     ai: AISettings = Field(default_factory=AISettings)
     strategies: StrategySettings = Field(default_factory=StrategySettings)

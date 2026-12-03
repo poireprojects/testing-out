@@ -105,6 +105,20 @@ def delete_anthropic_key() -> None:
     _delete("anthropic-api-key")
 
 
+def save_starnet_key(api_key: str) -> None:
+    if len(api_key.strip()) < 16:
+        raise ValueError("StarNet needs a key of at least 16 characters")
+    _set("starnet-api-key", api_key.strip())
+
+
+def load_starnet_key() -> Optional[str]:
+    return _get("starnet-api-key")
+
+
+def delete_starnet_key() -> None:
+    _delete("starnet-api-key")
+
+
 def mask(secret: Optional[str]) -> str:
     if not secret:
         return ""

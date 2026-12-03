@@ -53,6 +53,7 @@ from ..broker.explain import explain_rejection, with_raw
 from ..decision import Candidate, Decision, Evidence, OpportunityRanker, Regime, breadth_pct, classify_regime
 from ..strategies import ALL_STRATEGIES
 from .shadow import ShadowTracker
+from ..starnet.newscheck import NewsCheck
 
 log = logging.getLogger(__name__)
 EPS = 1e-7
@@ -148,6 +149,16 @@ class TradingEngine:
         self.daily_shadow: Optional[DailyShadow] = (DailyShadow(self.forward, calendar, APP_VERSION, mode)
                                                     if self.forward is not None else None)
         self._fwd_seen: dict[tuple, datetime] = {}
+        # StarNet news check (paper only, shadow only): records a research verdict next to each paper buy and
+        # never changes an order. Not created at all in demo or live mode.
+        self.news: Optional[NewsCheck] = None
+        if mode == "paper":
+            try:
+                from .. import credentials
+                self.news = NewsCheck(db, lambda: self.settings.starnet, clock.now,
+                                      api_key=credentials.load_starnet_key)
+            except Exception:
+                log.exception("StarNet news check unavailable")
         self._gap_scan_day: Optional[date] = None
         self._fwd_summary: tuple = (None, None)
 
@@ -266,6 +277,16 @@ class TradingEngine:
             raise
         self.recover(now)
         self.initialized = True
+        if self.news is not None and self.settings.starnet.enabled:
+            try:
+                n = self.news.resume()
+            except Exception:
+                log.exception("StarNet resume failed")
+                n = 0
+            if n:
+                self.emit("info", "ai", "StarNet news check: re-sending unanswered requests",
+                          f"{n} request(s) were waiting when the app stopped; StarNet replays saved answers, "
+                          "so nothing is paid for twice")
         self.init_error = None
         self.emit("info", "system", "engine started",
                   f"{self.mode} mode · scanning {len(self.universe)} symbols · data: {self.data.feed_label}")
@@ -331,6 +352,8 @@ class TradingEngine:
 
     def shutdown(self) -> None:
         self.ai.shutdown()
+        if self.news is not None:
+            self.news.shutdown()
         self.emit("info", "system", "engine stopped", "open positions keep their broker-side stop orders (if any)")
 
     def _due(self, name: str, seconds: float) -> bool:
@@ -609,6 +632,8 @@ class TradingEngine:
         if self._due("ai_health", 60.0):
             self._check_ai_health(now)
         self._update_risk_health(now)
+        if self.news is not None:
+            self.news.pump(self.emit)
         self._publish_snapshot(now)
         if self.after_step:
             self.after_step(self, sess)
@@ -1512,6 +1537,8 @@ class TradingEngine:
             signal_id=signal_id, reasoning=reasoning,
             signal_json=json.dumps({"reasons": sig.reasons, "features": sig.features, "score": sig.score,
                                     "risk_notes": decision.notes, "sizing": decision.size.explain() if decision.size else ""}))
+        if self.news is not None:
+            self._news_check(sig, signal_id, tid, decision, reasoning, ai_res, now)
         r = self.settings.risk
         req = dict(symbol=sig.symbol, side="buy", qty=decision.qty,
                    type="limit" if r.entry_order_type == "limit" else "market")
@@ -1529,6 +1556,27 @@ class TradingEngine:
         if delta:
             self._on_fill(delta, now)
         self._advance_trade(self.db.trade(tid), now)
+
+    def _news_check(self, sig: Signal, signal_id: int, tid: int, decision, reasoning: str,
+                    ai_res: Optional[AIResult], now: datetime) -> None:
+        """Hand the buy StockPilot is about to make to the StarNet news check (records first, sends in the
+        background). Shadow only: nothing here can change, delay or cancel the order below."""
+        row = self.scanner.rows.get(sig.symbol)
+        try:
+            self.news.on_buy(
+                mode=self.mode, symbol=sig.symbol, strategy=sig.strategy,
+                strategy_name=ALL_STRATEGIES[sig.strategy].name if sig.strategy in ALL_STRATEGIES else sig.strategy,
+                decision_time=now, trade_id=tid, signal_id=signal_id,
+                decision={"qty": decision.qty, "limit_price": decision.limit_price, "notional": decision.notional,
+                          "stop_price": decision.stop_price, "target_price": decision.target_price,
+                          "score": sig.score, "decision_mode": self.decision_mode, "reasoning": reasoning,
+                          "ai_decision_id": ai_res.decision_id if ai_res else None},
+                setup={"price": sig.price, "stop": decision.stop_price, "target": decision.target_price,
+                       "reasons": list(sig.reasons),
+                       "change_today_pct": round(row.change_pct, 2) if row is not None and
+                       math.isfinite(row.change_pct) else None})
+        except Exception:
+            log.exception("StarNet news check hand-off failed (the order is unaffected)")
 
     # ================================================================ position management
     def _manage_positions(self, now: datetime, sess: SessionState) -> None:
@@ -1872,6 +1920,9 @@ class TradingEngine:
             "quant": self._quant_status(),
             "forward": self._forward_status(),
             "latency": self._latency_status(),
+            "starnet": {"available": self.news is not None, "enabled": bool(self.settings.starnet.enabled),
+                        "pending": self.news.pending() if self.news is not None else [],
+                        "lastError": self.news.last_error if self.news is not None else ""},
             "alerts": self._alerts(now),
             "lastDecision": self.last_decision.to_dict() if self.last_decision else None,
             "lastComparison": (self.last_comparison[0].to_dict() | {
