@@ -30,6 +30,10 @@ No strategy tested so far has passed its pre-registered test after trading costs
 
 No change to trading strategies, safety rules or live trading. In demo and live mode the news check does not exist.
 
+### Fix
+- The custom title bar works with PySide6 6.12.1, which passes the button areas from QML in a form the app
+  couldn't read. Before this fix the app failed its self-test with that version.
+
 ## 1.2.0 · 2026-11-08
 
 ### Release notes and version numbers

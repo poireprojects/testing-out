@@ -124,7 +124,7 @@ answer. The tests cover:
   * nothing is sent with the feature off;
   * demo and live engines have no news check at all.
 
-The full existing suite also passes (`python -m pytest -q`: 843 passed, 8 skipped; the 8 need Alpaca paper keys).
+The full existing suite also passes (`python -m pytest -q`: 844 passed, 8 skipped; the 8 need Alpaca paper keys).
 
 ### Real round trip (real StarNet, free local model, in the build container)
 

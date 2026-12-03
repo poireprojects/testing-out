@@ -247,6 +247,8 @@ class WindowChrome(QObject):
         """Title-bar geometry from QML (logical px, window coordinates)."""
         self.title_height = float(title_height)
         self.max_rect = self._rect(max_rect)
+        if hasattr(client_rects, "toVariant"):      # PySide6 >= 6.12.1 passes QML arrays as QJSValue
+            client_rects = client_rects.toVariant()
         self.client_rects = [r for r in (self._rect(x) for x in (client_rects or [])) if r]
 
     @staticmethod

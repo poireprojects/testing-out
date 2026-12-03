@@ -30,3 +30,16 @@ def test_regions_from_qml_values():
     c = WindowChrome()
     c.setRegions(50.0, [10, 0, 46, 50], [[1, 2, 3, 4], {"x": 5, "y": 6, "width": 7, "height": 8}])
     assert c.max_rect == (10.0, 0.0, 46.0, 50.0) and c.client_rects == [(1.0, 2.0, 3.0, 4.0), (5.0, 6.0, 7.0, 8.0)]
+
+
+def test_regions_arrive_as_qjsvalue_arrays():
+    # PySide6 6.12.1 hands QML arrays to a "QVariant" slot as QJSValue objects, which are not iterable
+    from PySide6.QtQml import QJSEngine
+    from PySide6.QtWidgets import QApplication
+    QApplication.instance() or QApplication([])
+    js = QJSEngine()
+    m = js.evaluate("[10, 0, 46, 50]")
+    clients = js.evaluate("[[1, 2, 3, 4], {x: 5, y: 6, width: 7, height: 8}]")
+    c = WindowChrome()
+    c.setRegions(50.0, m, clients)
+    assert c.max_rect == (10.0, 0.0, 46.0, 50.0) and c.client_rects == [(1.0, 2.0, 3.0, 4.0), (5.0, 6.0, 7.0, 8.0)]
