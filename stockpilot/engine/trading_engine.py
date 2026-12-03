@@ -159,6 +159,17 @@ class TradingEngine:
                                       api_key=credentials.load_starnet_key)
             except Exception:
                 log.exception("StarNet news check unavailable")
+        # premarket sector agents (paper only): their own separately tracked portfolio, never the scanner's
+        self.sectors = None
+        if mode == "paper":
+            try:
+                from .. import credentials
+                from ..sectors.desk import SectorDesk
+                self.sectors = SectorDesk(db, lambda: self.settings, clock.now, calendar, data, mode=mode,
+                                          api_key=credentials.load_starnet_key, costs=self.costs,
+                                          fills_factory=self._sector_fills, scanner_pnl=self.scanner_day)
+            except Exception:
+                log.exception("sector desk unavailable")
         self._gap_scan_day: Optional[date] = None
         self._fwd_summary: tuple = (None, None)
 
@@ -287,6 +298,11 @@ class TradingEngine:
                 self.emit("info", "ai", "StarNet news check: re-sending unanswered requests",
                           f"{n} request(s) were waiting when the app stopped; StarNet replays saved answers, "
                           "so nothing is paid for twice")
+        if self.sectors is not None:
+            try:
+                self.sectors.resume()
+            except Exception:
+                log.exception("sector desk resume failed")
         self.init_error = None
         self.emit("info", "system", "engine started",
                   f"{self.mode} mode · scanning {len(self.universe)} symbols · data: {self.data.feed_label}")
@@ -354,6 +370,8 @@ class TradingEngine:
         self.ai.shutdown()
         if self.news is not None:
             self.news.shutdown()
+        if self.sectors is not None:
+            self.sectors.shutdown()
         self.emit("info", "system", "engine stopped", "open positions keep their broker-side stop orders (if any)")
 
     def _due(self, name: str, seconds: float) -> bool:
@@ -634,6 +652,9 @@ class TradingEngine:
         self._update_risk_health(now)
         if self.news is not None:
             self.news.pump(self.emit)
+        if self.sectors is not None:
+            self.sectors.tick(now)
+            self.sectors.pump(self.emit)
         self._publish_snapshot(now)
         if self.after_step:
             self.after_step(self, sess)
@@ -1014,6 +1035,42 @@ class TradingEngine:
         self._ensure_protection(self.db.trade(t["id"]), now)
 
     # ================================================================ session housekeeping
+    def _sector_fills(self):
+        """Real Alpaca paper fills when the sector agents have their OWN paper account (a second key pair, saved in
+        settings) that is not the scanner's account; otherwise fills simulated at the live bid/ask."""
+        from ..sectors.fills import AlpacaPaperFills, QuoteFills
+        try:
+            from .. import credentials
+            keys = credentials.load_alpaca_keys("sector_paper")
+            if keys is not None:
+                from ..broker.alpaca_broker import AlpacaBroker
+                b = AlpacaBroker(keys, paper=True)
+                acct = b.get_account()
+                mine = self.account.account_number if self.account else None
+                if acct.is_paper and acct.account_number.upper().startswith("PA") and acct.account_number != mine:
+                    return AlpacaPaperFills(b, self.clock.now)
+                self.emit("warning", "ai", "sector agents: using simulated fills",
+                          "the sector agents' Alpaca keys belong to the scanner's own paper account, so their orders "
+                          "could not be kept apart; fills are simulated at the live bid/ask instead")
+        except Exception as exc:
+            log.warning("sector paper account unavailable: %s", exc)
+            self.emit("warning", "ai", "sector agents: using simulated fills",
+                      f"their separate Alpaca paper account didn't answer ({str(exc)[:120]})")
+        return QuoteFills(self.clock.now)
+
+    def scanner_day(self, day: str) -> dict:
+        """The existing scanner's result for one session, for the side-by-side comparison."""
+        rows = self.db.query("SELECT realized_pnl, fees FROM trades WHERE session_date=? AND status='closed'", (day,))
+        realized = sum(r["realized_pnl"] or 0 for r in rows)
+        sess = self.calendar.session(date.fromisoformat(day))
+        ai_cost = 0.0
+        if sess is not None:
+            ai_cost = float(self.db.scalar("SELECT SUM(cost_usd) FROM ai_decisions WHERE time >= ? AND time < ?",
+                                           (to_iso(sess.open - timedelta(hours=10)),
+                                            to_iso(sess.close + timedelta(hours=8))), 0.0))
+        return {"realized_usd": realized, "fees_usd": sum(r["fees"] or 0 for r in rows), "trades": len(rows),
+                "ai_cost_usd": ai_cost, "net_usd": realized - ai_cost}
+
     def _on_new_session(self, now: datetime, sess: SessionState) -> None:
         day = sess.session.day
         self._session_day = day
@@ -1923,6 +1980,9 @@ class TradingEngine:
             "starnet": {"available": self.news is not None, "enabled": bool(self.settings.starnet.enabled),
                         "pending": self.news.pending() if self.news is not None else [],
                         "lastError": self.news.last_error if self.news is not None else ""},
+            "sectors": {"available": self.sectors is not None, "enabled": bool(self.settings.sectors.enabled),
+                        "busy": self.sectors.busy() if self.sectors is not None else [],
+                        "lastError": self.sectors.last_error if self.sectors is not None else ""},
             "alerts": self._alerts(now),
             "lastDecision": self.last_decision.to_dict() if self.last_decision else None,
             "lastComparison": (self.last_comparison[0].to_dict() | {

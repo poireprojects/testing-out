@@ -23,6 +23,8 @@ SpScroll {
     property var acks: []
     property string authMsg: ""
     property string snMsg: ""
+    property string secMsg: ""
+    property bool secOk: false
     property bool snOk: false
     property string snTestTicker: ""
     property var paperKey: null
@@ -49,7 +51,7 @@ SpScroll {
         }
         function onAiTestFinished(ok, message) { page.aiOk = ok; page.aiMsg = message }
         function onAnthropicKeyFinished(ok, message) { page.aiOk = ok; page.keyMsg = message; if (ok) anthropicKey.text = "" }
-        function onStarnetFinished(kind, ok, message) { page.snOk = ok; page.snMsg = message; if (kind === "key" && ok) starnetKey.text = "" }
+        function onStarnetFinished(kind, ok, message) { page.snOk = ok; page.snMsg = message; if (kind === "key" && ok) starnetKey.text = ""; if (kind === "sector_keys") { page.secOk = ok; page.secMsg = message; if (ok) { secKey.text = ""; secSecret.text = "" } } }
     }
     Component.onCompleted: app.refreshOllamaModels()
 
@@ -324,6 +326,60 @@ SpScroll {
                 SpButton { compact: true; kind: "ghost"; text: "send test request"; enabled: snTicker.text.trim().length > 0; onClicked: { page.snTestTicker = snTicker.text.trim().toUpperCase(); snTestDialog.open() } }
             }
             Txt { visible: page.snMsg !== ""; text: page.snMsg; color: page.snMsg === "checking…" || page.snMsg.indexOf("asking") === 0 ? Theme.textDim : page.snOk ? Theme.lime : Theme.coral; font.pixelSize: 13; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+        }
+
+        // ================================================================ premarket sector agents
+        Card {
+            Layout.fillWidth: true
+            title: "premarket sector agents"
+            icon: "ai"
+            subtitle: "three StarNet research agents follow semiconductors (NVDA AMD AVGO MU), banks (JPM BAC WFC C) and airlines (DAL UAL AAL LUV). on trading days they start researching at " + page.cfg.sectors.research_time_et + " New York time and must brief by " + page.cfg.sectors.brief_deadline_et + ". at the open a lead agent picks up to two names for a SEPARATE paper portfolio, within your safety rules, or holds cash; everything is sold before the close. paper mode only, never real money. the prompts are built in; StarNet creates the four agents itself on first use."
+            SettingRow {
+                label: "run the sector agents"
+                help: page.cfg.sectors.enabled ? (app.mode === "paper" ? "on. each trading day costs four StarNet agent runs (three briefs + the lead; no lead run when nothing is nominated), which your StarNet model provider may bill. StarNet and StockPilot must both be running, and this computer awake, from " + page.cfg.sectors.research_time_et + " New York time until the close."
+                                                                         : "on, but they only run in paper mode (you are in " + app.mode + " mode).")
+                                                : "off: nothing is sent to StarNet."
+                SpSwitch { checked: page.cfg.sectors.enabled; onToggled: app.setSectorAgents(checked) }
+            }
+            SettingRow {
+                label: "sector portfolio starts with"
+                help: "its own paper money, tracked apart from the scanner. each buy is limited by your safety rules (max per trade, risk per trade, stop limits, max spread)."
+                SpNumber { value: page.cfg.sectors.starting_capital; prefix: "$"; decimals: 0; step: 50; from: 10; to: 1000000; onCommitted: (v) => page.set("sectors.starting_capital", v) }
+            }
+            SettingRow {
+                label: "names per day"
+                help: "the lead may buy at most this many of the nominations (and never more than your positions-at-once limit)."
+                Segmented { small: true; options: [{ value: 1, label: "1" }, { value: 2, label: "2" }]; current: page.cfg.sectors.max_names; onPicked: (v) => page.set("sectors.max_names", v) }
+            }
+            SettingRow {
+                label: "the lead must answer within"
+                help: "minutes after the open. a later answer is recorded and shown, but nothing is traded that day."
+                SpNumber { value: page.cfg.sectors.lead_window_minutes; suffix: " min"; step: 5; from: 2; to: 120; onCommitted: (v) => page.set("sectors.lead_window_minutes", v) }
+            }
+            SettingRow {
+                label: "fills"
+                help: page.creds.sectorPaperSaved ? "real orders on your SECOND Alpaca paper account (kept apart from the scanner's account)."
+                                                  : "simulated: each buy fills at the live ask and each sale at the live bid, so the spread is paid in full. to use real Alpaca paper orders instead, add the keys of a SECOND Alpaca paper account (not the scanner's)."
+                Pill { text: page.creds.sectorPaperSaved ? "ALPACA PAPER FILLS" : "SIMULATED AT QUOTE"; kind: page.creds.sectorPaperSaved ? "lime" : "warn" }
+                SpButton { compact: true; kind: "ghost"; text: "remove keys"; visible: page.creds.sectorPaperSaved; onClicked: app.deleteSectorPaperKeys() }
+            }
+            SettingRow {
+                visible: !page.creds.sectorPaperSaved
+                label: "second paper account (optional)"
+                SpField { id: secKey; width: 170; placeholderText: "API key ID" }
+                SpField { id: secSecret; width: 170; secret: true; placeholderText: "secret" }
+                SpButton { compact: true; kind: "secondary"; text: "test + save"; enabled: secKey.text.length > 5 && secSecret.text.length > 5; onClicked: { page.secMsg = "checking those keys…"; app.saveSectorPaperKeys(secKey.text, secSecret.text) } }
+            }
+            Txt { visible: page.secMsg !== ""; text: page.secMsg; color: page.secMsg === "checking those keys…" ? Theme.textDim : page.secOk ? Theme.lime : Theme.coral; font.pixelSize: 13; Layout.fillWidth: true; wrapMode: Text.WordWrap }
+            SettingRow {
+                label: "StarNet agents"
+                help: "leave blank: StockPilot uses its own four persistent StarNet agents (api-stockpilot-semis, -banks, -airlines, -lead), which remember their earlier days. or type the name of an agent on your StarNet roster to run that desk on that agent's model."
+                SpField { width: 120; placeholderText: "semis"; text: page.cfg.sectors.semis_agent; onEditingFinished: page.set("sectors.semis_agent", text) }
+                SpField { width: 120; placeholderText: "banks"; text: page.cfg.sectors.banks_agent; onEditingFinished: page.set("sectors.banks_agent", text) }
+                SpField { width: 120; placeholderText: "airlines"; text: page.cfg.sectors.airlines_agent; onEditingFinished: page.set("sectors.airlines_agent", text) }
+                SpField { width: 120; placeholderText: "lead"; text: page.cfg.sectors.lead_agent; onEditingFinished: page.set("sectors.lead_agent", text) }
+            }
+            Txt { text: "uses the StarNet connection, key and cost settings in the card above."; color: Theme.textMuted; font.pixelSize: 12; Layout.fillWidth: true; wrapMode: Text.WordWrap }
         }
 
         // ================================================================ safety

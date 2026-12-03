@@ -286,18 +286,23 @@ class StarNetClient:
         return {"baseUrl": ep.base_url, "source": ep.source, "version": caps.get("version") or ep.version,
                 "agents": models}
 
-    def complete(self, body: dict, idempotency_key: str) -> Completion:
+    def complete(self, body: dict, idempotency_key: str, session_id: Optional[str] = None) -> Completion:
         """One research task. Safe to repeat with the same key and the same body: StarNet replays the saved answer
-        instead of running (and billing) the task again."""
+        instead of running (and billing) the task again.
+
+        `session_id` (X-StarNet-Session-Id) makes StarNet run the task on one STABLE agent per session id
+        ("api-<session id>"), which keeps its own transcript and memory between days. Different session ids are
+        different agents and run concurrently."""
         if len(self.api_key) < MIN_KEY_LEN:
             raise StarNetError("bad_key", "no StarNet API key saved in StockPilot")
         ep = self.discover()
         payload = json.dumps(body, sort_keys=True, separators=(",", ":")).encode("utf-8")
         try:
+            extra = {"Content-Type": "application/json", "Idempotency-Key": idempotency_key}
+            if session_id:
+                extra["X-StarNet-Session-Id"] = session_id
             with self._http(self.timeout_s) as c:
-                r = c.post(ep.base_url + "/v1/chat/completions", content=payload,
-                           headers=self._headers({"Content-Type": "application/json",
-                                                  "Idempotency-Key": idempotency_key}))
+                r = c.post(ep.base_url + "/v1/chat/completions", content=payload, headers=self._headers(extra))
         except httpx.ConnectError as exc:
             self._endpoint = None   # the app may have restarted on a new port
             raise StarNetError("offline", f"couldn't reach StarNet: {exc}") from exc

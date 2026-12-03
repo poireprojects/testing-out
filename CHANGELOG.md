@@ -7,6 +7,37 @@ Build numbers are the GitHub release numbers (`build-N`). Before version 1.1.0 t
 None of these changes turned on live trading. Every broker test used Alpaca's **paper** (pretend-money) account.
 No strategy tested so far has passed its pre-registered test after trading costs.
 
+## 1.4.0 · 2026-12-03
+
+### Premarket sector agents (paper only, off by default)
+- Three StarNet research agents each cover one industry permanently: semiconductors (NVDA, AMD, AVGO, MU), banks
+  (JPM, BAC, WFC, C) and airlines (DAL, UAL, AAL, LUV). Each is its own persistent StarNet agent with its own
+  memory. No prompts to write.
+- On every trading day at 8:30 a.m. New York time (6:30 a.m. in Colorado) all three start at once. Each one gets
+  premarket prices, its companies, their peers and its own earlier calls with how they turned out. By 9:20 each
+  returns one pick or a pass, with what changed, whether it affects one company or the whole group, the primary
+  source and its publication time, how much the stock already moved, why an opportunity may remain and the most
+  it would pay. StockPilot checks the source, its time and the price before a pick counts. Late and missing
+  briefs are shown as such and never reach the lead.
+- At the open a lead agent sees the timely picks and the live bid/ask. It buys up to two names, sizes them, or
+  holds cash, and says why it passed on the others. StockPilot clamps every buy to your safety rules, fetches a
+  new quote after the answer, and buys only at or below the agent's price. Everything is sold before the close,
+  including on early-close days. The exchange calendar handles holidays.
+- A separate paper portfolio (default $100). Fills are simulated at the live quote (buy at the ask, sell at the
+  bid, fees added) unless you add a **second** Alpaca paper account, which then gets real paper orders. The card
+  always says which.
+- Overview → "premarket sector agents": the three desks' research, sources, picks and reasoning, the lead's
+  choice, entry and exit prices, and dollars won or lost. The result stays after the close. A record shows which
+  desks found good trades. Each day is compared with a same-sector basket fixed at decision time and with the
+  existing scanner, after spread, fees and model cost.
+- Restarts resend saved requests with the same Idempotency-Key, so StarNet replays the answer instead of running
+  and charging again. Trades are written down before any order, so a restart never buys twice.
+- While the sector agents are on, StockPilot keeps Windows from idle-sleeping before and during a trading day.
+- How it works and how to turn it on: `docs/SECTOR-AGENTS.md`.
+
+No change to trading strategies, safety rules or live trading. In demo and live mode the sector desk does not
+exist.
+
 ## 1.3.0 · 2026-12-03
 
 ### StarNet news check (shadow mode, paper only, off by default)

@@ -363,6 +363,16 @@ skipping would have done with the actual paper trades. It counts only answers th
 filled, and says plainly if most arrive late. It is off by default. Setup and the Windows steps are in
 [`docs/STARNET.md`](docs/STARNET.md).
 
+### Premarket sector agents (StarNet, paper only)
+
+Three StarNet agents cover semiconductors (NVDA, AMD, AVGO, MU), banks (JPM, BAC, WFC, C) and airlines (DAL, UAL,
+AAL, LUV) for good. Every trading day at 8:30 a.m. New York time (6:30 a.m. in Colorado) they research overnight
+news at the same time and, by 9:20, each brings one pick or a pass with a dated primary source and the most it
+would pay. At the open a lead agent buys up to two of the picks in a separate paper portfolio, or holds cash.
+Everything is sold before the close. The Overview page shows the research, the lead's reasons, the entry and exit
+prices and the dollars, with each desk's record against its own sector and against the existing scanner. It is
+off by default. How to turn it on: [`docs/SECTOR-AGENTS.md`](docs/SECTOR-AGENTS.md).
+
 ---
 
 ## Brokerage facts this design is based on (checked November 2026)
@@ -463,6 +473,13 @@ The StarNet news check is tested against a simulated StarNet (`tests/starnet_fak
 KEEP, SKIP and UNKNOWN; answers without a dated source before the decision recorded as UNKNOWN; late answers
 reported apart; StarNet offline; retries and restarts that replay instead of paying twice; and paper buys handed
 over with the order unchanged. One real round trip is described in `docs/STARNET.md`.
+
+The sector agents are tested on a manual clock with demo prices and a scripted StarNet stand-in
+(`tests/sector_fake.py`): three research requests in flight at once on three StarNet session agents, the 9:20
+deadline with late and missing briefs, unverified picks, the lead decision, sizing within your limits, fills after
+the decision at a new quote, close-out on normal and early-close days, holidays, StarNet offline, a late lead, and
+restarts during research and after the trade with no second model run or trade. What was checked against the real
+StarNet and a real paper account is in `docs/SECTOR-AGENTS.md`.
 
 They also cover the research tooling:
 * the phase-4 integrity corrections;

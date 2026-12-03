@@ -201,6 +201,14 @@ SpScroll {
             }
         }
 
+        // ---------- premarket sector agents (paper mode)
+        SectorDeskPanel {
+            Layout.fillWidth: true
+            v: app.sectorDesk || ({})
+            visible: app.mode === "paper"
+            onNavigate: (p) => page.navigate(p)
+        }
+
         // ---------- stat tiles
         RowLayout {
             Layout.fillWidth: true

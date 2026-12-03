@@ -115,6 +115,25 @@ class StarNetSettings(BaseModel):
     output_usd_per_mtok: float = Field(0.0, ge=0)
 
 
+class SectorSettings(BaseModel):
+    """Premarket sector agents (stockpilot/sectors). PAPER mode only, with its own separately tracked portfolio.
+    Three StarNet research agents (semiconductors, banks, airlines) research before the open; a lead agent picks up
+    to two names at the open. Uses the StarNet connection, key and cost settings above."""
+    enabled: bool = False
+    research_time_et: str = "08:30"        # research starts (New York time) on trading days
+    brief_deadline_et: str = "09:20"       # briefs received after this are shown as late and not used
+    lead_window_minutes: int = Field(20, ge=2, le=120)   # the lead must answer within this long after the open
+    starting_capital: float = Field(100.0, gt=0)          # the sector portfolio's own paper money
+    max_names: int = Field(2, ge=1, le=2)
+    max_source_age_hours: int = Field(96, ge=12, le=24 * 30)
+    # optional: the name of a StarNet roster agent to run each desk on (blank = StockPilot's own persistent
+    # StarNet agent for that desk, created automatically on first use)
+    semis_agent: str = ""
+    banks_agent: str = ""
+    airlines_agent: str = ""
+    lead_agent: str = ""
+
+
 def effective_decision_mode(mode: str, broker_mode: str) -> str:
     """A language model gets no trade authority with real money until it has shown measurable value."""
     return "rules" if broker_mode == "live" else mode
@@ -181,6 +200,7 @@ class AppSettings(BaseModel):
     risk: RiskSettings = Field(default_factory=RiskSettings)
     quant: QuantSettings = Field(default_factory=QuantSettings)
     starnet: StarNetSettings = Field(default_factory=StarNetSettings)
+    sectors: SectorSettings = Field(default_factory=SectorSettings)
     compounding: CompoundingSettings = Field(default_factory=CompoundingSettings)
     ai: AISettings = Field(default_factory=AISettings)
     strategies: StrategySettings = Field(default_factory=StrategySettings)

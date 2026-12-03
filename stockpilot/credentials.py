@@ -64,8 +64,9 @@ def _delete(name: str) -> None:
 
 
 def _alpaca_names(env: str) -> tuple[str, str]:
-    if env not in ("paper", "live"):
-        raise ValueError("env must be 'paper' or 'live'")
+    # "sector_paper" = an optional SECOND Alpaca paper account used only by the premarket sector agents
+    if env not in ("paper", "live", "sector_paper"):
+        raise ValueError("env must be 'paper', 'live' or 'sector_paper'")
     return f"alpaca-{env}-key-id", f"alpaca-{env}-secret"
 
 

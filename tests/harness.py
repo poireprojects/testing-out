@@ -82,7 +82,8 @@ class Rig:
 
 def make_rig(tmp_path, *, day: date = date(2026, 11, 4), start_offset_min: float = -5, universe_size: int = 80,
              decision_mode: str = "rules", provider=None, settings: Optional[AppSettings] = None,
-             starting_cash: float = 100.0, mode: str = "demo", seed: int = 7) -> Rig:
+             starting_cash: float = 100.0, mode: str = "demo", seed: int = 7,
+             extra_symbols: tuple = ()) -> Rig:
     s = settings or AppSettings()
     s.ai.decision_mode = decision_mode
     s.data.universe_size = universe_size
@@ -93,6 +94,7 @@ def make_rig(tmp_path, *, day: date = date(2026, 11, 4), start_offset_min: float
     sess = cal.session(day)
     clock = ManualClock(sess.open + timedelta(minutes=start_offset_min))
     uni, _ = build_universe(None, universe_size)
+    uni = list(dict.fromkeys(list(uni) + list(extra_symbols)))
     market = DemoMarket(uni, cal, seed)
     data = DemoMarketData(market, clock)
     broker = SimBroker(market.quote, clock, cal, starting_cash=starting_cash, symbols=uni)

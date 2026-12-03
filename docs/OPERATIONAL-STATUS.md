@@ -54,6 +54,7 @@ All four keep running with autopilot off. The ledger is append-only and hash-cha
 | `--self-test` and window self-tests | No |
 | research and report scripts in `scripts/` | No: historical data only. The phase-4 collectors also refuse anything that looks like a live key and refuse the vault (2020-07-27 → 2022-10-31). **Exception:** `live_paper_shots.py` runs the real app in paper mode and can place paper orders unless started with `--no-autopilot` |
 | StarNet news check (1.3.0; off by default; paper only) | No. After a paper buy is already decided, it sends a research task to StarNet on this computer (127.0.0.1) and records the answer. It never places, changes, delays or cancels an order. See `docs/STARNET.md` |
+| premarket sector agents (1.4.0; off by default; paper only) | Only on Alpaca **paper**, and only if you add a second paper account in Settings: then up to two buys a day from the lead agent and their sales before the close, on that account only. Without it, fills are simulated at the quote and nothing is sent. The sector desk does not exist in demo or live mode. See `docs/SECTOR-AGENTS.md` |
 | paper mode with **autopilot on** | **Yes**: paper orders from the five strategies |
 | live mode | Not possible as configured: no live authorization, and no strategy has evidence |
 

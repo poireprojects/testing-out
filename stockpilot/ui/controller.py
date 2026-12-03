@@ -94,6 +94,7 @@ class AppController(QObject):
     setupChanged = Signal()
     setupRequested = Signal()
     newsCheckChanged = Signal()
+    sectorDeskChanged = Signal()
     starnetFinished = Signal(str, bool, str)
 
     def __init__(self, settings: AppSettings, notifier: Optional[Callable[[str, str, str], None]] = None,
@@ -116,6 +117,7 @@ class AppController(QObject):
         self._selected = ""
         self._ollama_models: list[str] = []
         self._news: dict = {"summary": {}, "rows": []}
+        self._sectors: dict = {}
         self._pending_ui: list[Callable[[], None]] = []
         self._pending_lock = threading.Lock()
         self._not_configured: Optional[str] = None
@@ -224,7 +226,8 @@ class AppController(QObject):
             self.stateChanged.emit()
             phase = snap.get("session", {}).get("phase", "closed")
             self.keepawake.set(self._settings.automation.keep_awake_during_market and
-                               phase in ("pre_open", "opening", "trading", "wind_down", "flatten"))
+                               (phase in ("pre_open", "opening", "trading", "wind_down", "flatten")
+                                or bool(self._sectors.get("keepAwake"))))
         events = eng.drain_events(self._seq)
         if events:
             self._seq = events[-1]["seq"]
@@ -303,6 +306,7 @@ class AppController(QObject):
             from ..starnet.newscheck import display_rows, summarize
             self._news = plain({"summary": summarize(db), "rows": display_rows(db)})
             self.newsCheckChanged.emit()
+            self._refresh_sectors()
             perf = performance_report(db, self._settings)
             self._trades.set_items(plain(perf["trades"]))
             self._performance = plain(perf)
@@ -318,7 +322,27 @@ class AppController(QObject):
         if self._selected:
             self._refresh_chart()
 
+    def _refresh_sectors(self) -> None:
+        from ..sectors.report import sector_view
+        db = self._db()
+        eng = self.engine
+        try:
+            desk = getattr(eng, "sectors", None) if eng is not None else None
+            now = eng.clock.now() if eng is not None else datetime.now(timezone.utc)
+            v = sector_view(db, self._settings, now, mode=self._settings.broker.mode,
+                            calendar=eng.calendar if eng is not None else None,
+                            busy=desk.busy() if desk is not None else [])
+            v["lastError"] = desk.last_error if desk is not None else ""
+            v["separateAccount"] = credentials.load_alpaca_keys("sector_paper") is not None
+            self._sectors = plain(v)
+        except Exception:
+            log.exception("sector view failed")
+        self.sectorDeskChanged.emit()
+
     # ================================================================ properties
+    def _g_sectors(self): return self._sectors
+    sectorDesk = Property("QVariantMap", _g_sectors, notify=sectorDeskChanged)
+
     def _g_state(self): return self._state
     state = Property("QVariantMap", _g_state, notify=stateChanged)
 
@@ -372,7 +396,8 @@ class AppController(QObject):
         return {"paperSaved": credentials.load_alpaca_keys("paper") is not None,
                 "liveSaved": credentials.load_alpaca_keys("live") is not None,
                 "anthropicSaved": bool(credentials.load_anthropic_key()), "secureStore": ok, "storeName": store,
-                "starnetSaved": bool(credentials.load_starnet_key())}
+                "starnetSaved": bool(credentials.load_starnet_key()),
+                "sectorPaperSaved": credentials.load_alpaca_keys("sector_paper") is not None}
     credentialsInfo = Property("QVariantMap", _g_creds, notify=credentialsChanged)
 
     def _g_news(self): return self._news
@@ -666,6 +691,53 @@ class AppController(QObject):
 
         self._run_bg(work, lambda res: self.starnetFinished.emit(
             "check", not isinstance(res, Exception) and res[0], str(res) if isinstance(res, Exception) else res[1]))
+
+    @Slot(bool)
+    def setSectorAgents(self, on: bool) -> None:
+        """The one switch for the premarket sector agents. Turning them on also checks StarNet (free)."""
+        err = self.setSetting("sectors.enabled", bool(on))
+        if err:
+            self.starnetFinished.emit("sectors", False, err)
+            return
+        self._refresh_sectors()
+        if on:
+            self.checkStarNet()
+
+    @Slot(str, str)
+    def saveSectorPaperKeys(self, key_id: str, secret: str) -> None:
+        """Optional: a SECOND Alpaca paper account for the sector agents, so their orders are real paper orders kept
+        apart from the scanner's. Refused when it is the scanner's own account."""
+        from .. import runtime as _rt
+
+        def work():
+            ok, msg = _rt.test_alpaca_connection("paper", key_id, secret)
+            if not ok:
+                return False, msg
+            from ..broker.alpaca_broker import AlpacaBroker
+            from ..credentials import AlpacaKeys
+            mine = credentials.load_alpaca_keys("paper")
+            acct = AlpacaBroker(AlpacaKeys(key_id.strip(), secret.strip()), paper=True).get_account()
+            if mine is not None:
+                main = AlpacaBroker(mine, paper=True).get_account()
+                if main.account_number == acct.account_number:
+                    return False, ("these keys belong to the same paper account the scanner trades. create a second "
+                                   "paper account in Alpaca (Paper Trading → account menu → open new paper account) "
+                                   "and use its keys, or leave this empty to use simulated fills.")
+            credentials.save_alpaca_keys("sector_paper", key_id, secret)
+            return True, f"saved · separate paper account {acct.account_number[:4]}… · applies from the next session"
+
+        def done(res):
+            ok, msg = (False, str(res)) if isinstance(res, Exception) else res
+            self.credentialsChanged.emit()
+            self.starnetFinished.emit("sector_keys", ok, msg)
+            self._refresh_sectors()
+        self._run_bg(work, done)
+
+    @Slot()
+    def deleteSectorPaperKeys(self) -> None:
+        credentials.delete_alpaca_keys("sector_paper")
+        self.credentialsChanged.emit()
+        self._refresh_sectors()
 
     @Slot(str)
     def sendStarNetTest(self, symbol: str) -> None:
