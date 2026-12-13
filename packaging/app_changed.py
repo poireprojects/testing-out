@@ -25,6 +25,7 @@ import sys
 NON_APP = [
     "research/*", "scripts/*", "tests/*", "docs/*", "screenshots/*", ".github/*",
     "autotrader/*",          # phase-5 research prototype: outside stockpilot, never imported by the app or bundled
+    "cat-turret/*",          # separate hobby project (carpet-guard water turret): never imported or bundled
     "README.md", "CHANGELOG.md", "requirements-research.txt", ".gitignore", "packaging/app_changed.py",
     "packaging/release_notes.py",   # CI tooling: release titles and notes, never bundled
     # stockpilot research modules that are bundled but never imported by the app (tests/test_release_gate.py
