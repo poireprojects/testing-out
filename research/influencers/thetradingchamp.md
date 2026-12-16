@@ -7,6 +7,7 @@ Scope: only what they publish about trading and their trading business. Nothing 
 | Date read | Source | How |
 |---|---|---|
 | 2026-12-16 | Link-in-bio page `link.me/thetradingchamp` | Jina reader |
+| 2026-12-16 | oasistradinggroup.com, his Whop pages (`whop.com/oasisalerts`), flowtopia.co | direct, after the hosts were allowed |
 | 2026-12-16 | YouTube `@thetradingchamp`: titles of the 44 most recent videos (`yt-dlp --flat-playlist`) | Transcripts refused: YouTube asks cloud servers to sign in |
 
 ## Public profile (from the link page)
@@ -68,6 +69,53 @@ The videos to transcribe for exact rules:
 - `oteMJ3MaGg4` / `FteoZIzROEw` (Inverse ORB);
 - `2NI75pnodOI` (wORB);
 - `7gdt_i3W_Lo` (morning entry model).
+
+## How he runs it (from his group's site, 2026-12-16)
+
+- **What he trades:** "Futures, mainly ES (S&P 500) and NQ (Nasdaq)", described as "a rules-based way to trade ES and
+  NQ futures". The site says he lost $20,000 in his first month before building it.
+- **The routine:**
+  - before the open, key levels are marked on a 5-minute NQ chart (prior-day high and low, support and resistance);
+  - at 9:30 AM ET he and his co-owner Britt trade live on stream, posting each entry, stop and target as a Discord
+    alert;
+  - stops are moved to break-even as a trade works.
+
+  The example alert on the site reads "NQ: opening range". This matches the video titles: an opening-range model at
+  the open, managed by hand.
+- **Options-flow input:** the WAVE tool he promotes (Flowtopia, from $45/month) charts cumulative call versus put
+  dollar flow, plus 0DTE gamma levels. A review on his Whop page says the strategy "combine[s] trade analytic and
+  flow". So options flow probably acts as a directional filter on the ORB. That part can't be tested without
+  historical options-flow data.
+- **The business:**
+  - Oasis Trading Group (OTG): VIP at $35/week; Highroller mentorship at $75/week (about $83/month if paid yearly);
+  - he claims 72,000+ Discord members over 7 years, and the Whop page shows 4.6 stars from about 294 reviews;
+  - weekly prop-firm giveaways, plus the referral links above.
+
+  The site's own disclaimer: "Results vary and aren't typical." No audited track record is published.
+
+## Quick test: textbook 15-min ORB on NQ (2026-12-16)
+
+`research/influencers/orb_nq_check.py` tests the generic versions of his named setups, not his exact rules. Data:
+Yahoo NQ=F 5-min bars for 48 sessions (2026-10-07 to 2026-12-15). Costs: 1.12 points per trade for one MNQ.
+
+| setup | trades | win rate | avg net/trade | 90% range of the average |
+|---|---:|---:|---:|---|
+| 15-min ORB, 1R target | 42 | 45% | +9.6 pt | −47 … +66 pt |
+| 15-min ORB, 2R target | 42 | 43% | +33.4 pt | −38 … +104 pt |
+| inverse ORB (fade back into the range) | 30 | 50% | +27.1 pt | −11 … +65 pt |
+| baseline: long from 9:45 to the close | 48 | 46% | −95.1 pt | — |
+
+**Read this with care.**
+- **NQ fell about 15% over the sample** (about 31,200 to 26,400). All of the ORB profit came from **shorts**:
+  - at 1R: shorts +1,206 pt over 19 trades, longs −805 pt over 23 trades;
+  - at 2R: shorts +2,479 pt, longs −1,079 pt.
+
+  That's what a falling market looks like, not evidence of an edge.
+- **Every range includes zero.** 48 days is far too few.
+- **The win rates are nowhere near** the "83%" or "90%" in his titles.
+
+A real test needs years of 1-minute NQ data, which is paid (for example Databento or FirstRate Data), and his
+exact rules.
 
 ## What StockPilot has already shown about ORB (stocks, not NQ)
 
