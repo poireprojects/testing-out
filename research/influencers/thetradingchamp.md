@@ -7,6 +7,7 @@ Scope: only what they publish about trading and their trading business. Nothing 
 | Date read | Source | How |
 |---|---|---|
 | 2026-12-16 | Link-in-bio page `link.me/thetradingchamp` | Jina reader |
+| 2026-12-16 | YouTube `@thetradingchamp`: titles of the 44 most recent videos (`yt-dlp --flat-playlist`) | Transcripts refused: YouTube asks cloud servers to sign in |
 
 ## Public profile (from the link page)
 
@@ -40,6 +41,51 @@ Scope: only what they publish about trading and their trading business. Nothing 
   (instrument, timeframe, entry, stop, target, filters), pre-register a test, and backtest it with real costs against
   SPY, the same bar the project's 13 earlier hypotheses failed.
 
-## Strategies
+## What the channel teaches (from video titles)
 
-None recorded yet. They need transcripts.
+Almost everything is one setup: the **opening-range breakout (ORB)**, day-traded on **NQ futures** (Nasdaq-100) in
+prop-firm accounts. The variants are:
+- the "15 Minute ORB";
+- the "Inverse ORB" (fading a failed breakout);
+- the "wORB Model";
+- an "Entry Model EVERY MORNING".
+
+Earlier videos covered options on SPY, QQQ and AAPL, Ripster EMA clouds, and supply and demand zones.
+
+Claims made in titles. Each is unverified, with no statements or account records shown:
+- "83% Win Rate" (`7gdt_i3W_Lo`);
+- "Made Me $250,000" (`eTSBQZu7f6s`);
+- "$200,000 This Year" (`siflkhbkKBQ`);
+- "$21,000/Week Daytrading Futures" (`4cRSAsXVzVY`);
+- "+$30,000 /month" (`8jFsOXDwGrg`);
+- "90% WINRATE ($1,000 per day)" (`VwXM2IIECM4`);
+- "$16,000/week" (`t6vo6JH5Weo`);
+- "I FULL PORTED 20 FUNDED ACCOUNTS" (`HZp6ZmXHoPo`).
+
+The videos to transcribe for exact rules:
+- `HJNY3SkjkUw` "Learn My Famous ORB Trading Strategy in Under 10 Minutes";
+- `fj7E8ksHCQA` "How to ACTUALLY TRADE the 15 Minute ORB";
+- `oteMJ3MaGg4` / `FteoZIzROEw` (Inverse ORB);
+- `2NI75pnodOI` (wORB);
+- `7gdt_i3W_Lo` (morning entry model).
+
+## What StockPilot has already shown about ORB (stocks, not NQ)
+
+- **Round 1** (`research/runs/2026-11-06-round1/REPORT.md`): the app's `orb` strategy took 1,497 signals.
+  - Average result per trade: −0.015% before costs and −0.146% after.
+  - The move in the 30 minutes after a signal was +0.009%, with a 90% range of −0.021% … +0.039%, which is
+    indistinguishable from zero.
+- **Phase 2, P2-H2** "gap stocks in play" (`research/runs/2026-11-07-phase2/REPORT.md`): a 5-minute ORB on gapping,
+  high-volume stocks, a stricter version of the same idea.
+  - Holdout result: −0.184% per trade over 278 trades. Rejected.
+
+These tests don't settle it for NQ futures. Futures costs are far lower (about a quarter-tick spread plus a few
+dollars of commission per contract), and the index behaves differently from single stocks. A fair test of *their*
+version needs:
+1. Their exact rules from the transcripts.
+2. NQ or MNQ 1-minute history. Alpaca has no futures data, so this means a new data source.
+3. A pre-registered test with real futures costs and prop-firm rules (daily loss limit, trailing drawdown).
+
+## Strategies (exact rules)
+
+None recorded yet: the transcripts are needed.
