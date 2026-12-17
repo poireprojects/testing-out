@@ -23,6 +23,10 @@ Alpaca. Real-money trading stays locked until you explicitly authorize it.
 > * **Before leaving the app running:** in paper mode with **autopilot** on, it places *paper* orders with
 >   strategies that have no evidence. Turn autopilot off to watch only. Details, and the API key you should rotate,
 >   are in [`docs/OPERATIONAL-STATUS.md`](docs/OPERATIONAL-STATUS.md).
+> * **Running since 2026-12-17:** a once-a-day trend trader on the Alpaca **paper** account. Every weekday at
+>   3:41 PM New York time it holds whichever of SPY, QQQ, IWM, EFA, TLT and GLD are above their 100-day average, in
+>   equal amounts, and keeps the rest in cash. It is compared with VOO, shown on Overview since 1.5.0, and judged on
+>   2027-03-17 (`research/daily-trader/`).
 > * Pushes that change only research, tests or docs no longer publish a new installer.
 
 ---
@@ -456,7 +460,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-871 automated tests. 863 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
+878 automated tests. 870 run anywhere; 8 need your Alpaca paper keys, and 4 of those place paper orders, so they
 run only when you ask. They cover the uninstall/shutdown handshake
 (open live positions block it; keep vs. delete data and saved keys), opportunity ranking and market regimes, the AI
 picking mode, approach comparison and confidence calibration, walk-forward/train-validation-test evaluation, cost

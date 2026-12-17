@@ -27,3 +27,9 @@ explicit decision.
 A scheduled task runs `daily_trader.py --trade` every weekday at 3:41 PM New York time. The same session adds a short
 market note to the day's journal and pushes `journal/`, `ledger.csv` and `state.json` to this branch. The market note
 is commentary only; the rules make every decision.
+
+## In the app
+
+Since StockPilot 1.5.0, the Overview page in paper mode has a "daily trader" card. It shows the six ETFs against
+their 100-day averages, what the paper account holds, and the account against VOO. It reads the same rules
+(`stockpilot/daily/trend.py`) and never places orders itself.

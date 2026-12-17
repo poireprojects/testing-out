@@ -7,6 +7,21 @@ Build numbers are the GitHub release numbers (`build-N`). Before version 1.1.0 t
 None of these changes turned on live trading. Every broker test used Alpaca's **paper** (pretend-money) account.
 No strategy tested so far has passed its pre-registered test after trading costs.
 
+## 1.5.0 · 2026-12-17
+
+### Daily trader on Overview (paper only)
+- **A new "daily trader" card on Overview** shows the once-a-day trend trader that runs in the cloud on the Alpaca
+  paper account:
+  - what it holds;
+  - what its rule says right now: which of SPY, QQQ, IWM, EFA, TLT and GLD are above their 100-day average;
+  - each ETF's price against that average;
+  - the account against the same money put into VOO on 2026-12-17.
+- **The card only shows the trader; the app never places its orders.** If the app is connected to a different
+  paper account than the one the trader uses, the card says so.
+- **The rules live in one place** (`stockpilot/daily/trend.py`), shared by the cloud runner and the app, so the two
+  can't disagree.
+- No change to the scanner, the sector agents, trading strategies, safety rules or live trading.
+
 ## 1.4.1 · 2026-12-03
 
 ### Sector agents: correctness fixes (paper only)

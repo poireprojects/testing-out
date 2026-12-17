@@ -24,12 +24,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from stockpilot.daily import trend  # noqa: E402  (the rules, shared with the app's Overview card)
+
 ET = ZoneInfo("America/New_York")
-UNIVERSE = ["SPY", "QQQ", "IWM", "EFA", "TLT", "GLD"]
-BENCH = "VOO"
-SMA_DAYS = 100
-INVESTED = 0.95
-DRIFT = 0.25
+UNIVERSE, BENCH = trend.UNIVERSE, trend.BENCH
 PAPER = "https://paper-api.alpaca.markets"
 HERE = Path(__file__).resolve().parent
 JOURNAL, LEDGER, STATE = HERE / "journal", HERE / "ledger.csv", HERE / "state.json"
@@ -72,26 +71,18 @@ def main():
     equity = float(acct["equity"])
     pos = {p["symbol"]: float(p["market_value"]) for p in http(f"{PAPER}/v2/positions", alpaca=True)}
 
-    rows, in_trend = [], []
+    closes, last, as_of = {}, {}, {}
     for s in UNIVERSE + [BENCH]:
-        closes, last, when = history(s)
-        sma = sum(closes[-SMA_DAYS:]) / SMA_DAYS
-        mom20 = last / closes[-21] - 1
-        rows.append({"symbol": s, "price": last, "as_of": when.strftime("%H:%M"), "sma100": sma,
-                     "vs_sma": last / sma - 1, "mom20": mom20})
-        if s in UNIVERSE and last > sma:
-            in_trend.append(s)
-    target = {s: (equity * INVESTED / len(in_trend) if s in in_trend else 0.0) for s in UNIVERSE}
-
-    orders = []
-    for s in UNIVERSE:
-        have, want = pos.get(s, 0.0), target[s]
-        flip = (have > 1) != (want > 0)
-        drift = want > 0 and abs(have - want) / want > DRIFT
-        if (flip or drift) and abs(want - have) >= 1:
-            orders.append((s, "sell" if want < have else "buy", round(abs(want - have), 2),
-                           "signal flip" if flip else f"drift {abs(have - want) / want:.0%}"))
-    orders.sort(key=lambda o: o[1] != "sell")
+        closes[s], last[s], when = history(s)
+        as_of[s] = when.strftime("%H:%M")
+    rows = trend.signal_rows(closes, last)
+    if not all(r["known"] for r in rows):
+        sys.exit("refusing: missing price history for " + ", ".join(r["symbol"] for r in rows if not r["known"]))
+    for r in rows:
+        r.update({"as_of": as_of[r["symbol"]], "vs_sma": r["vsSma"]})
+    in_trend = [r["symbol"] for r in rows if r["inTrend"]]
+    target = trend.targets(rows, equity)
+    orders = trend.orders(target, pos)
 
     state = json.loads(STATE.read_text()) if STATE.exists() else {}
     if "start" not in state:

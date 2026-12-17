@@ -201,6 +201,13 @@ SpScroll {
             }
         }
 
+        // ---------- daily trend trader (paper mode, read-only)
+        DailyTraderPanel {
+            Layout.fillWidth: true
+            v: app.dailyTrader || ({})
+            visible: app.mode === "paper"
+        }
+
         // ---------- premarket sector agents (paper mode)
         SectorDeskPanel {
             Layout.fillWidth: true

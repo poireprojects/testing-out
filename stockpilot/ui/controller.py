@@ -95,6 +95,7 @@ class AppController(QObject):
     setupRequested = Signal()
     newsCheckChanged = Signal()
     sectorDeskChanged = Signal()
+    dailyTraderChanged = Signal()
     starnetFinished = Signal(str, bool, str)
 
     def __init__(self, settings: AppSettings, notifier: Optional[Callable[[str, str, str], None]] = None,
@@ -118,6 +119,9 @@ class AppController(QObject):
         self._ollama_models: list[str] = []
         self._news: dict = {"summary": {}, "rows": []}
         self._sectors: dict = {}
+        self._daily: dict = {}
+        from ..daily.view import DailySignals
+        self._daily_signals = DailySignals(lambda: getattr(self.engine, "data", None) if self.engine is not None else None)
         self._pending_ui: list[Callable[[], None]] = []
         self._pending_lock = threading.Lock()
         self._not_configured: Optional[str] = None
@@ -307,6 +311,7 @@ class AppController(QObject):
             self._news = plain({"summary": summarize(db), "rows": display_rows(db)})
             self.newsCheckChanged.emit()
             self._refresh_sectors()
+            self._refresh_daily()
             perf = performance_report(db, self._settings)
             self._trades.set_items(plain(perf["trades"]))
             self._performance = plain(perf)
@@ -339,7 +344,25 @@ class AppController(QObject):
             log.exception("sector view failed")
         self.sectorDeskChanged.emit()
 
+    def _refresh_daily(self) -> None:
+        """The daily trend trader's Overview card (read-only: the trader itself runs in the cloud)."""
+        from ..daily.view import daily_view
+        eng = self.engine
+        try:
+            mode = self._settings.broker.mode
+            if mode == "paper" and eng is not None:
+                self._daily_signals.poke()
+            self._daily = plain(daily_view(mode, self._daily_signals,
+                                           getattr(eng, "account", None) if eng is not None else None,
+                                           dict(getattr(eng, "broker_positions", {}) or {}) if eng is not None else {}))
+        except Exception:
+            log.exception("daily trader view failed")
+        self.dailyTraderChanged.emit()
+
     # ================================================================ properties
+    def _g_daily(self): return self._daily
+    dailyTrader = Property("QVariantMap", _g_daily, notify=dailyTraderChanged)
+
     def _g_sectors(self): return self._sectors
     sectorDesk = Property("QVariantMap", _g_sectors, notify=sectorDeskChanged)
 
